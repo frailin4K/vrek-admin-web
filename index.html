@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#070709;--panel:#101014;--card:#15151b;--card2:#1b1b23;--line:rgba(255,255,255,.08);--txt:#f5f5f7;--mut:#a7a7b3;--faint:#6f6f7c;--red:#e50914;--red2:#ff2e3e;--violet:#7c5cff;--green:#2fd67a;--amber:#ffb020;--blue:#3ea6ff;--r:20px}
-*{box-sizing:border-box;margin:0}html{scrollbar-color:#333 transparent}body{font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden}
+*{box-sizing:border-box;margin:0}html{scrollbar-color:#333 transparent;scrollbar-gutter:stable}body{font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden}
 body:before{content:"";position:fixed;inset:0;background:radial-gradient(900px 520px at 85% -10%,rgba(229,9,20,.20),transparent 60%),radial-gradient(800px 600px at -10% 110%,rgba(124,92,255,.16),transparent 60%),radial-gradient(600px 400px at 50% 120%,rgba(62,166,255,.07),transparent 60%);pointer-events:none;z-index:0}
 button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
 ::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:#2c2c36;border-radius:99px;border:2px solid var(--bg)}
@@ -48,7 +48,7 @@ main{padding:26px 30px 60px;max-width:1460px;width:100%;margin:0 auto;min-width:
 .avatar{width:38px;height:38px;border-radius:99px;background:linear-gradient(135deg,var(--red),var(--violet));display:grid;place-items:center;font-weight:900;font-size:15px;flex:none;overflow:hidden}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .grid{display:grid;gap:16px}.kpis{grid-template-columns:repeat(auto-fit,minmax(205px,1fr))}
-.card{background:linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:var(--r);padding:20px;backdrop-filter:blur(14px);animation:up .45s cubic-bezier(.2,.8,.2,1)}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:var(--r);padding:20px;backdrop-filter:blur(14px)}
 .card h3{font-size:15px;font-weight:900;margin-bottom:4px}.card .hint{color:var(--faint);font-size:12.5px;margin-bottom:14px}
 .kpi .label{font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);display:flex;align-items:center;gap:8px}
 .kpi .num{font-size:38px;font-weight:900;letter-spacing:-.03em;margin:8px 0 2px}.kpi .delta{font-size:13px;color:var(--mut);font-weight:600}
@@ -74,13 +74,13 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font
 .switch i{position:absolute;inset:0;background:#2a2a34;border-radius:99px;transition:.2s}.switch i:after{content:"";position:absolute;width:21px;height:21px;border-radius:99px;background:#fff;top:3px;left:3px;transition:.2s}
 .switch input:checked+i{background:var(--red)}.switch input:checked+i:after{left:24px}
 /* CHAT */
-.chatwrap{display:grid;grid-template-columns:350px 1fr;gap:16px;height:calc(100vh - 150px);min-height:520px}
-.chatlist{overflow-y:auto;padding:10px}.chatitem{display:flex;gap:12px;width:100%;text-align:left;padding:13px;border-radius:16px;transition:.15s;align-items:center}
+.chatwrap{display:grid;grid-template-columns:350px 1fr;gap:16px;height:calc(100dvh - 190px);min-height:460px}
+.chatlist{overflow-y:auto;padding:10px;scrollbar-gutter:stable}.chatitem{display:flex;gap:12px;width:100%;text-align:left;padding:13px;border-radius:16px;transition:.15s;align-items:center}
 .chatitem:hover{background:var(--card2)}.chatitem.on{background:rgba(229,9,20,.13);border:1px solid rgba(229,9,20,.3)}
 .chatpane{display:flex;flex-direction:column;padding:0;overflow:hidden}
 .chathead{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.msgs{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:8px;background:radial-gradient(600px 300px at 50% -10%,rgba(229,9,20,.06),transparent)}
-.bub{max-width:min(620px,82%);padding:11px 15px;border-radius:18px;font-size:14.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word;animation:up .3s}
+.msgs{flex:1;overflow-y:auto;scrollbar-gutter:stable;overscroll-behavior:contain;padding:20px;display:flex;flex-direction:column;gap:8px;background:radial-gradient(600px 300px at 50% -10%,rgba(229,9,20,.06),transparent)}
+.bub{max-width:min(620px,82%);padding:11px 15px;border-radius:18px;font-size:14.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
 .bub.me{align-self:flex-end;background:linear-gradient(135deg,var(--red2),var(--red));border-bottom-right-radius:6px;color:#fff}
 .bub.them{align-self:flex-start;background:var(--card2);border:1px solid var(--line);border-bottom-left-radius:6px}
 .bub.ai{align-self:flex-start;background:rgba(124,92,255,.16);border:1px solid rgba(124,92,255,.35);border-bottom-left-radius:6px}
@@ -159,7 +159,7 @@ const NAV=[["PRINCIPAL",[["resumen","grid","Resumen"],["visitas","eye","Visitas 
 ["COMUNIDAD",[["masvistas","chart","Más vistas"],["quejas","flag","Quejas"],["errores","alert","Errores"]]],
 ["SISTEMA",[["beta","rocket","Beta"],["devs","code","Desarrolladores"],["mensajes","mail","Mensajes"],["control","sliders","Control"]]]];
 const TITLES={resumen:["Resumen","Todo VREK de un vistazo, en vivo"],visitas:["Visitas web","Quién entra a vorek.lat, registrado o invitado"],chats:["Chats","Soporte y mensajes directos con tus usuarios"],usuarios:["Usuarios","Todas las cuentas y su actividad"],masvistas:["Más vistas","Lo que más se reproduce en cada plataforma"],quejas:["Quejas e ideas","Lo que te escriben tus usuarios"],errores:["Errores","Fallos recientes de las apps"],beta:["Beta","Aprueba y publica actualizaciones a estable"],devs:["Desarrolladores","Postulaciones y betas de la comunidad"],mensajes:["Mensajes","Avisos para los desarrolladores"],control:["Control","Versiones, descargas y enlaces del ecosistema"]};
-let me=null,overview=null,visits=null,users=[],chats=[],betaData=null,tab="resumen",chatSel=null,chatMsgs=[],lastOk=null,userQ="",chatKindFilter="todos",userPlatform="todos";
+let me=null,overview=null,visits=null,users=[],chats=[],betaData=null,tab="resumen",chatSel=null,chatMsgs=[],chatDraft="",chatMsgsSig="",lastOk=null,userQ="",chatKindFilter="todos",userPlatform="todos",lastViewHtml="",lastNavHtml="";
 const PLAT_LABEL={pc:"PC",movil:"Android",web:"Web"};
 const TYPE_LABEL={movie:"Película",tv:"Serie",anime:"Anime",novel:"Novela",wwe:"WWE"};
 function viendoCard(v){const list=v?.viendo_ahora||[];
@@ -170,11 +170,12 @@ function badges(){const d=overview||{};return{chats:d.chats_sin_leer||0,quejas:d
  beta:(betaData?.releases||[]).filter(r=>r.status==="pendiente").length,
  devs:(betaData?.applications||[]).filter(r=>r.status==="pendiente").length}}
 function renderNav(){const b=badges();
- $("#nav").innerHTML=NAV.map(([g,items])=>`<div class="navgroup">${g}</div>`+items.map(([id,ic,label])=>
+ const navHtml=NAV.map(([g,items])=>`<div class="navgroup">${g}</div>`+items.map(([id,ic,label])=>
  `<button class="navitem ${tab===id?"on":""}" onclick="go('${id}')">${ico(ic)}${label}${b[id]?`<span class="badge">${b[id]}</span>`:""}</button>`).join("")).join("");
+ if(navHtml!==lastNavHtml){lastNavHtml=navHtml;$("#nav").innerHTML=navHtml}
  $("#mobilebar").innerHTML=[["resumen","grid"],["visitas","eye"],["chats","chat"],["beta","rocket"],["usuarios","users"]].map(([id,ic])=>
  `<button class="${tab===id?"on":""}" onclick="go('${id}')" aria-label="${id}">${ico(ic,22)}${b[id]?`<span class="badge">${b[id]}</span>`:""}</button>`).join("");}
-function go(id){tab=id;$("#pageTitle").textContent=TITLES[id][0];$("#pageSub").textContent=TITLES[id][1];renderNav();render();window.scrollTo({top:0})}
+function go(id){tab=id;lastViewHtml="";$("#pageTitle").textContent=TITLES[id][0];$("#pageSub").textContent=TITLES[id][1];renderNav();render();window.scrollTo({top:0})}
 async function rpc(name,args={}){const{data,error}=await sb.rpc(name,args);if(error)throw error;return data}
 async function refreshAll(manual){try{
  const[ov,vi,us,ch]=await Promise.all([rpc("admin_overview"),rpc("admin_web_visits").catch(()=>null),rpc("admin_users_list").catch(()=>[]),rpc("admin_chats").catch(()=>[])]);
@@ -247,36 +248,61 @@ function vVisitas(){const v=visits;if(!v)return `<div class="card empty">Cargand
  <div class="card" style="margin-top:16px"><h3>Últimas sesiones</h3><div class="hint">Registrados e invitados, lo más reciente primero</div>
  <div style="overflow-x:auto"><table><tr><th>Quién</th><th>Tipo</th><th>Última página</th><th>Visitas</th><th>Primera vez</th><th>Última actividad</th></tr>
  ${(v.recientes||[]).map(p=>`<tr><td><b>${esc(p.email)}</b></td><td>${p.invitado?'<span class="chip violet">Invitado</span>':'<span class="chip green">Registrado</span>'}</td><td>${esc(p.path||"/")}</td><td>${num(p.visits)}</td><td>${fmtD(p.first_seen)}</td><td>${ago(p.last_seen)}</td></tr>`).join("")}</table></div></div>`}
-function chatRow(c){const kind=c.kind||c.tipo||"soporte";const unread=c.sin_leer||0;
+function chatRow(c){const kind=c.kind||c.tipo||"support";const unread=c.sin_leer||0;
  return `<button class="chatitem ${chatSel&&chatSel.user===c.user_id&&chatSel.kind===kind?"on":""}" onclick="openChat('${c.user_id}','${kind}')">
  ${avatarHtml(c.email,c.foto||c.avatar_url,44)}<span class="grow" style="min-width:0;text-align:left">
  <span class="t" style="display:block;font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.email||"Usuario")} ${c.priority?'<span class="chip amber">prioridad</span>':""}</span>
- <span class="s" style="display:block;color:var(--faint);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${kind==="directo"?"Chat directo con VOREK":"Soporte"} · ${esc(c.ultimo||c.last_message||"")} ${c.ultima_actividad?"· "+ago(c.ultima_actividad):""}</span></span>
+ <span class="s" style="display:block;color:var(--faint);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${kind==="direct"?"Chat directo con VOREK":"Soporte"} · ${esc(c.ultimo||c.last_message||"")} ${c.ultima_actividad?"· "+ago(c.ultima_actividad):""}</span></span>
  ${unread?`<span class="badge">${unread}</span>`:""}</button>`}
-function vChats(){const list=chats.filter(c=>chatKindFilter==="todos"||(c.kind||"soporte")===chatKindFilter);
+function vChats(){let list=chats.filter(c=>chatKindFilter==="todos"||(c.kind||"support")===chatKindFilter);
+ if(chatSel&&(chatKindFilter==="todos"||chatKindFilter===chatSel.kind)
+   &&!list.some(c=>c.user_id===chatSel.user&&(c.kind||"support")===chatSel.kind))
+  list=[{user_id:chatSel.user,kind:chatSel.kind,email:chatSel.email,foto:chatSel.foto,ultimo:"Conversación nueva"},...list];
  return `<div class="tabs" style="margin-bottom:14px">
- ${[["todos","Todos"],["soporte","Soporte"],["directo","Directo con VOREK"]].map(([k,l])=>`<button class="tab ${chatKindFilter===k?"on":""}" onclick="chatKindFilter='${k}';render()">${l}</button>`).join("")}</div>
+ ${[["todos","Todos"],["support","Soporte"],["direct","Directo con VOREK"]].map(([k,l])=>`<button class="tab ${chatKindFilter===k?"on":""}" onclick="chatKindFilter='${k}';render()">${l}</button>`).join("")}</div>
  <div class="chatwrap"><div class="card chatlist">${list.length?list.map(chatRow).join(""):'<div class="empty">Sin conversaciones todavía</div>'}</div>
  <div class="card chatpane" id="chatPane">${chatSel?chatPaneHtml():'<div class="empty" style="margin:auto">Elige una conversación para leerla y responder 💬</div>'}</div></div>`}
-function chatPaneHtml(){const c=chats.find(x=>x.user_id===chatSel.user&&(x.kind||"soporte")===chatSel.kind)||chatSel;
+function msgsHtml(c){return chatMsgs.length?chatMsgs.map(m=>{const sender=m.sender||m.remitente||"user";
+   const cls=sender==="admin"||sender==="vorek"?"me":sender==="ai"||sender==="asistente"?"ai":"them";
+   const who=cls==="me"?"Tú · VOREK":cls==="ai"?"IA de soporte":esc((c||chatSel||{}).email||"Usuario");
+   return `<div class="bub ${cls}">${m.image_url?`<img src="${esc(m.image_url)}" alt="">`:""}${esc(m.content||m.mensaje||"")}<div class="meta">${who} · ${fmtD(m.created_at)}</div></div>`}).join("")
+   :'<div class="empty">Sin mensajes todavía. Escríbele el primer mensaje abajo 👇</div>'}
+function chatPaneHtml(){const c=chats.find(x=>x.user_id===chatSel.user&&(x.kind||"support")===chatSel.kind)||chatSel;
  return `<div class="chathead">${avatarHtml(c.email,c.foto||c.avatar_url,44)}
  <div class="grow" style="flex:1;min-width:0"><div style="font-weight:900">${esc(c.email||"Usuario")}</div>
- <div style="color:var(--faint);font-size:12.5px">${chatSel.kind==="directo"?"Chat directo con VOREK (tú)":"Chat de soporte"}</div></div>
- ${chatSel.kind!=="directo"?`<label style="display:flex;align-items:center;gap:9px;font-size:13px;font-weight:800;color:var(--mut)">IA de soporte
+ <div style="color:var(--faint);font-size:12.5px">${chatSel.kind==="direct"?"Chat directo con VOREK (tú)":"Chat de soporte"}</div></div>
+ ${chatSel.kind!=="direct"?`<label style="display:flex;align-items:center;gap:9px;font-size:13px;font-weight:800;color:var(--mut)">IA de soporte
  <span class="switch"><input type="checkbox" ${c.ai_enabled===false?"":"checked"} onchange="setAi(this.checked)"><i></i></span></label>`:""}</div>
- <div class="msgs" id="msgs">${chatMsgs.length?chatMsgs.map(m=>{const sender=m.sender||m.remitente||"user";
-   const cls=sender==="admin"||sender==="vorek"?"me":sender==="ai"||sender==="asistente"?"ai":"them";
-   const who=cls==="me"?"Tú · VOREK":cls==="ai"?"IA de soporte":esc(c.email||"Usuario");
-   return `<div class="bub ${cls}">${m.image_url?`<img src="${esc(m.image_url)}" alt="">`:""}${esc(m.content||m.mensaje||"")}<div class="meta">${who} · ${fmtD(m.created_at)}</div></div>`}).join(""):'<div class="empty">Sin mensajes en esta conversación</div>'}</div>
- <div class="composer"><textarea id="chatInput" rows="1" placeholder="Escribe tu respuesta… (Enter envía)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"></textarea>
+ <div class="msgs" id="msgs">${msgsHtml(c)}</div>
+ <div class="composer"><textarea id="chatInput" rows="1" placeholder="Escribe tu respuesta… (Enter envía)" oninput="chatDraft=this.value" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}">${esc(chatDraft)}</textarea>
  <button class="btn" onclick="sendChat()">Enviar</button></div>`}
-async function openChat(user,kind){chatSel={user,kind};chatMsgs=[];render();
+async function openChat(user,kind,info){const known=info||chats.find(x=>x.user_id===user&&(x.kind||"support")===kind)
+  ||users.find(u=>u.id===user)||{};
+ chatSel={user,kind,email:known.email||chatSel?.email,foto:known.foto||known.avatar_url||chatSel?.foto,ai_enabled:known.ai_enabled};
+ chatMsgs=[];chatMsgsSig="";render();
  try{const data=await rpc("admin_chat_messages",{p_user:user,p_kind:kind});
- chatMsgs=Array.isArray(data)?data:(data?.messages||data?.mensajes||[])}catch(e){toast("No se pudieron cargar los mensajes")}
- const p=$("#chatPane");if(p){p.innerHTML=chatPaneHtml();const m=$("#msgs");if(m)m.scrollTop=m.scrollHeight}}
-async function sendChat(){const inp=$("#chatInput");const txt=inp.value.trim();if(!txt||!chatSel)return;inp.disabled=true;
+  chatMsgs=Array.isArray(data)?data:(data?.messages||data?.mensajes||[]);
+  chatMsgsSig=chatMsgs.map(m=>m.id).join(",")}catch(e){toast("No se pudieron cargar los mensajes: "+(e.message||e))}
+ const p=$("#chatPane");if(p&&tab==="chats"){p.innerHTML=chatPaneHtml();const m=$("#msgs");if(m)m.scrollTop=m.scrollHeight;
+  const inp=$("#chatInput");if(inp)inp.focus()}}
+async function pollChat(){if(tab!=="chats"||!chatSel||document.hidden)return;
+ try{const data=await rpc("admin_chat_messages",{p_user:chatSel.user,p_kind:chatSel.kind});
+  const msgs=Array.isArray(data)?data:(data?.messages||data?.mensajes||[]);
+  const sig=msgs.map(m=>m.id).join(",");
+  if(sig===chatMsgsSig)return;
+  chatMsgs=msgs;chatMsgsSig=sig;
+  const box=$("#msgs");if(!box)return;
+  const nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<140;
+  const oldTop=box.scrollTop;box.innerHTML=msgsHtml();
+  box.scrollTop=nearBottom?box.scrollHeight:oldTop}catch(e){}}
+async function sendChat(){const inp=$("#chatInput");if(!inp||!chatSel)return;
+ const txt=inp.value.trim();if(!txt)return;inp.disabled=true;
  try{await rpc("admin_send_message",{p_user:chatSel.user,p_kind:chatSel.kind,p_content:txt});
- await openChat(chatSel.user,chatSel.kind);refreshAll()}catch(e){toast("No se pudo enviar: "+(e.message||e));inp.disabled=false}}
+  chatDraft="";inp.value="";
+  chatMsgs=[...chatMsgs,{id:"tmp"+Date.now(),sender:"admin",content:txt,created_at:new Date().toISOString()}];
+  const box=$("#msgs");if(box){box.innerHTML=msgsHtml();box.scrollTop=box.scrollHeight}
+  inp.disabled=false;inp.focus();pollChat();refreshAll()}
+ catch(e){toast("No se pudo enviar: "+(e.message||e));inp.disabled=false;inp.focus()}}
 async function setAi(on){try{await rpc("admin_set_ai",{p_user:chatSel.user,p_enabled:on});
  toast(on?"IA de soporte activada para este chat":"IA apagada: respondes tú personalmente");refreshAll()}catch(e){toast("No se pudo cambiar la IA");refreshAll()}}
 function vUsuarios(){const q=userQ.toLowerCase();
@@ -304,10 +330,10 @@ function vUsuarios(){const q=userQ.toLowerCase();
  <td>${num(u.dispositivos)}</td><td>${u.version?`<span class="chip">${esc(u.version)}</span>`:"—"}</td>
  <td>${fmtD(u.created_at)}</td><td>${ago(u.ultima_actividad||u.last_sign_in_at)}</td>
  <td style="white-space:nowrap"><button class="btn small" onclick="writeUser('${u.id}')">Escribirle</button>
- <button class="btn ghost small" onclick="openUserChat('${u.id}','soporte')">Soporte</button></td></tr>`).join("")||'<tr><td colspan="7"><div class="empty">Ningún usuario coincide con ese filtro</div></td></tr>'}
+ <button class="btn ghost small" onclick="openUserChat('${u.id}','support')">Soporte</button></td></tr>`).join("")||'<tr><td colspan="7"><div class="empty">Ningún usuario coincide con ese filtro</div></td></tr>'}
  </table></div></div>`}
-async function writeUser(id){go("chats");chatKindFilter="directo";await openChat(id,"directo")}
-async function openUserChat(id,kind){go("chats");chatKindFilter=kind;await openChat(id,kind)}
+async function writeUser(id){chatKindFilter="direct";tab="chats";$("#pageTitle").textContent=TITLES.chats[0];$("#pageSub").textContent=TITLES.chats[1];renderNav();await openChat(id,"direct")}
+async function openUserChat(id,kind){chatKindFilter=kind;tab="chats";$("#pageTitle").textContent=TITLES.chats[0];$("#pageSub").textContent=TITLES.chats[1];renderNav();await openChat(id,kind)}
 function vMasVistas(){const d=overview||{};const serie=d.serie_30min||[];const max=Math.max(...serie.map(x=>x.reproducciones||0),1);
  return `<div class="card"><h3>Reproducciones · últimas 24 horas</h3><div class="hint">Cada barra es media hora</div>
  ${serie.length?`<div class="chart">${serie.map(x=>`<div class="col" title="${fmtD(x.desde)}: ${x.reproducciones}"><span class="val">${x.reproducciones||""}</span><div class="stk" style="height:${Math.max((x.reproducciones||0)/max*100,2)}%"><div class="seg-r" style="height:100%"></div></div><span class="day">${new Date(x.desde).getHours()}h</span></div>`).join("")}</div>`:'<div class="empty">Sin reproducciones en las últimas 24 horas</div>'}</div>
@@ -465,9 +491,24 @@ function vControl(){const rels=betaData?.releases||[];
  </div></div>
  <div class="card" style="margin-top:16px"><h3>Este panel</h3><div class="hint">admin.vorek.lat · mismo cerebro que VREK Admin de escritorio</div>
  <p style="color:var(--mut);line-height:1.65;font-size:14px">Todo lo que hace la app Admin está aquí: resumen en vivo, visitas con invitados, chats de soporte y directos, usuarios, más vistas, quejas con respuesta, errores, aprobación de betas a estable con nombre/descripción/obligatoria, desarrolladores, mensajes y control de versiones. Los datos vienen de las mismas funciones protegidas del servidor: solo tu cuenta de propietario puede leerlos o cambiarlos, aunque alguien conozca esta dirección.</p></div>`}
-function render(){const v=$("#view");if(!overview){v.innerHTML='<div class="card empty">Cargando tu panel…</div>';return}
- v.innerHTML={resumen:vResumen,visitas:vVisitas,chats:vChats,usuarios:vUsuarios,masvistas:vMasVistas,quejas:vQuejas,errores:vErrores,beta:vBeta,devs:vDevs,mensajes:vMensajes,control:vControl}[tab]();
- if(tab==="chats"&&chatSel){const m=$("#msgs");if(m)m.scrollTop=m.scrollHeight}}
+function render(){const v=$("#view");if(!overview){if(lastViewHtml!=="loading"){lastViewHtml="loading";v.innerHTML='<div class="card empty">Cargando tu panel…</div>'}return}
+ const html={resumen:vResumen,visitas:vVisitas,chats:vChats,usuarios:vUsuarios,masvistas:vMasVistas,quejas:vQuejas,errores:vErrores,beta:vBeta,devs:vDevs,mensajes:vMensajes,control:vControl}[tab]();
+ if(html===lastViewHtml)return;
+ const ae=document.activeElement;
+ const focusKey=ae&&v.contains(ae)?(ae.id||ae.className||ae.tagName):null;
+ const focusVal=focusKey&&"value"in ae?ae.value:null;
+ const selStart=focusKey&&ae.selectionStart!=null?ae.selectionStart:null;
+ const winY=window.scrollY;
+ const listEl=v.querySelector(".chatlist"),listTop=listEl?listEl.scrollTop:null;
+ const msgsEl=$("#msgs"),msgsTop=msgsEl?msgsEl.scrollTop:null;
+ const msgsNear=msgsEl?(msgsEl.scrollHeight-msgsEl.scrollTop-msgsEl.clientHeight<140):false;
+ lastViewHtml=html;v.innerHTML=html;
+ if(window.scrollY!==winY)window.scrollTo({top:winY});
+ const nl=v.querySelector(".chatlist");if(nl&&listTop!=null)nl.scrollTop=listTop;
+ const nm=$("#msgs");if(nm&&msgsTop!=null)nm.scrollTop=msgsNear?nm.scrollHeight:msgsTop;
+ if(focusKey){const el=document.getElementById(focusKey)||v.querySelector("."+String(focusKey).split(" ")[0]);
+  if(el){if(focusVal!=null&&el.value!==focusVal)el.value=focusVal;el.focus();
+   if(selStart!=null&&el.setSelectionRange)try{el.setSelectionRange(selStart,selStart)}catch(e){}}}}
 async function signOut(){await sb.auth.signOut();location.reload()}
 $("#loginForm").addEventListener("submit",async e=>{e.preventDefault();
  const btn=$("#loginBtn"),err=$("#loginErr");btn.disabled=true;btn.textContent="Entrando…";err.style.display="none";
@@ -483,8 +524,7 @@ async function enter(user){me=user;
  $("#meAvatar").textContent=(user.email||"F")[0].toUpperCase();
  go("resumen");await refreshAll();
  setInterval(()=>{if(!document.hidden)refreshAll()},30000);
- setInterval(async()=>{if(tab==="chats"&&chatSel&&!document.hidden){const inp=$("#chatInput");
-   if(inp&&document.activeElement!==inp)await openChat(chatSel.user,chatSel.kind)}},12000)}
+ setInterval(pollChat,12000)}
 (async()=>{const{data}=await sb.auth.getSession();
  if(data.session?.user)await enter(data.session.user)})();
 </script>
