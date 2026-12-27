@@ -96,6 +96,34 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font
 .modal.open{display:grid}.modal .box{width:min(560px,100%);background:#14141a;border:1px solid var(--line);border-radius:24px;padding:28px;animation:up .35s;max-height:90vh;overflow-y:auto}
 .progress{height:9px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin:14px 0}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--red2));transition:width .4s}
 .mobilebar{display:none}
+/* PORTADA / MAPA / SERVIDORES */
+.hero-preview{position:relative;border-radius:18px;overflow:hidden;min-height:300px;background:#111;border:1px solid var(--line)}
+.hero-preview img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero-preview:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,5,8,.92),rgba(5,5,8,.45) 55%,transparent),linear-gradient(0deg,rgba(5,5,8,.85),transparent 55%)}
+.hero-preview .copy{position:relative;z-index:2;padding:34px;max-width:620px;display:flex;flex-direction:column;gap:12px;justify-content:flex-end;min-height:300px}
+.hero-preview h3{font-size:34px;font-weight:900;letter-spacing:-.02em;line-height:1.05}
+.hero-preview p{color:#d6d6de;font-size:14px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pickgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.pickcard{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-align:left;padding:0;transition:.16s;color:var(--txt)}
+.pickcard:hover{transform:translateY(-2px);border-color:rgba(229,9,20,.45)}
+.pickcard .thumb{aspect-ratio:16/9;background:#1a1a21;position:relative}
+.pickcard .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.pickcard .meta{padding:12px 14px}.pickcard .meta b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pickcard .meta span{color:var(--faint);font-size:12.5px}
+.pickcard.on{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
+.mapwrap{background:radial-gradient(700px 340px at 30% 0%,rgba(124,92,255,.14),transparent 60%),linear-gradient(160deg,#0d1018,#0a0a10);border:1px solid var(--line);border-radius:18px;padding:10px}
+.mapwrap svg{width:100%;height:auto;display:block}
+.land{fill:rgba(255,255,255,.10);stroke:rgba(255,255,255,.20);stroke-width:1}
+.mappt{fill:rgba(255,46,62,.85);stroke:#fff;stroke-width:1.2}
+.mapnow{fill:rgba(47,214,122,.95);stroke:#fff;stroke-width:1.4}
+@keyframes pulse{0%{opacity:.9}50%{opacity:.35}100%{opacity:.9}}
+.mapnow{animation:pulse 1.8s ease-in-out infinite}
+.svc{display:flex;gap:14px;align-items:flex-start}
+.svc .st{width:12px;height:12px;border-radius:99px;margin-top:5px;flex:none}
+.svc .st.ok{background:var(--green);box-shadow:0 0 0 4px rgba(47,214,122,.16)}
+.svc .st.warn{background:var(--amber);box-shadow:0 0 0 4px rgba(255,176,32,.16)}
+.svc .st.bad{background:var(--red2);box-shadow:0 0 0 4px rgba(229,9,20,.18)}
+.svc .st.wait{background:#55555f}
 @media(max-width:900px){.shell{grid-template-columns:1fr}aside{display:none}main{padding:20px 16px 96px}.chatwrap{grid-template-columns:1fr;height:auto}.chatlist{max-height:300px}.chatpane{height:70vh}
 .mobilebar{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:80;background:rgba(20,20,27,.88);backdrop-filter:blur(20px);border:1px solid var(--line);border-radius:22px;padding:8px;justify-content:space-around;box-shadow:0 24px 60px rgba(0,0,0,.5)}
 .mobilebar button{color:var(--mut);padding:9px;border-radius:14px;position:relative}.mobilebar button.on{color:#fff;background:rgba(229,9,20,.2)}.mobilebar svg{width:22px;height:22px;display:block}
@@ -153,13 +181,19 @@ sliders:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/><path d="M1
 play:'<circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/>',
 globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
 phone:'<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M12 18h.01"/>',
-monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>'};
+monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+image:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+server:'<rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M6 6h.01M6 18h.01"/>',
+activity:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+database:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>'};
 const ico=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]||""}</svg>`;
-const NAV=[["PRINCIPAL",[["resumen","grid","Resumen"],["visitas","eye","Visitas web"],["chats","chat","Chats"],["usuarios","users","Usuarios"]]],
+const NAV=[["PRINCIPAL",[["resumen","grid","Resumen"],["visitas","eye","Visitas web"],["portada","image","Portada web"],["chats","chat","Chats"],["usuarios","users","Usuarios"]]],
 ["COMUNIDAD",[["masvistas","chart","Más vistas"],["quejas","flag","Quejas"],["errores","alert","Errores"]]],
-["SISTEMA",[["beta","rocket","Beta"],["devs","code","Desarrolladores"],["mensajes","mail","Mensajes"],["control","sliders","Control"]]]];
-const TITLES={resumen:["Resumen","Todo VREK de un vistazo, en vivo"],visitas:["Visitas web","Quién entra a vorek.lat, registrado o invitado"],chats:["Chats","Soporte y mensajes directos con tus usuarios"],usuarios:["Usuarios","Todas las cuentas y su actividad"],masvistas:["Más vistas","Lo que más se reproduce en cada plataforma"],quejas:["Quejas e ideas","Lo que te escriben tus usuarios"],errores:["Errores","Fallos recientes de las apps"],beta:["Beta","Aprueba y publica actualizaciones a estable"],devs:["Desarrolladores","Postulaciones y betas de la comunidad"],mensajes:["Mensajes","Avisos para los desarrolladores"],control:["Control","Versiones, descargas y enlaces del ecosistema"]};
+["SISTEMA",[["beta","rocket","Beta"],["devs","code","Desarrolladores"],["mensajes","mail","Mensajes"],["servidores","server","Servidores"],["control","sliders","Control"]]]];
+const TITLES={resumen:["Resumen","Todo VREK de un vistazo, en vivo"],visitas:["Visitas web","Quién entra a vorek.lat, registrado o invitado"],chats:["Chats","Soporte y mensajes directos con tus usuarios"],usuarios:["Usuarios","Todas las cuentas y su actividad"],masvistas:["Más vistas","Lo que más se reproduce en cada plataforma"],quejas:["Quejas e ideas","Lo que te escriben tus usuarios"],errores:["Errores","Fallos recientes de las apps"],beta:["Beta","Aprueba y publica actualizaciones a estable"],devs:["Desarrolladores","Postulaciones y betas de la comunidad"],mensajes:["Mensajes","Avisos para los desarrolladores"],control:["Control","Versiones, descargas y enlaces del ecosistema"],portada:["Portada web","Elige qué peli o serie abre el Inicio de vorek.lat"],servidores:["Servidores","Salud en vivo de todo el ecosistema VREK"]};
 let me=null,overview=null,visits=null,users=[],chats=[],betaData=null,tab="resumen",chatSel=null,chatMsgs=[],chatDraft="",chatMsgsSig="",lastOk=null,userQ="",chatKindFilter="todos",userPlatform="todos",lastViewHtml="",lastNavHtml="";
+let heroPinned=undefined,heroCandidates=[],heroQ="",heroBusy=false,heroSearched=false,health=null,healthDb=null,healthAt=0,healthBusy=false;
 const PLAT_LABEL={pc:"PC",movil:"Android",web:"Web"};
 const TYPE_LABEL={movie:"Película",tv:"Serie",anime:"Anime",novel:"Novela",wwe:"WWE"};
 function viendoCard(v){const list=v?.viendo_ahora||[];
@@ -175,11 +209,16 @@ function renderNav(){const b=badges();
  if(navHtml!==lastNavHtml){lastNavHtml=navHtml;$("#nav").innerHTML=navHtml}
  $("#mobilebar").innerHTML=[["resumen","grid"],["visitas","eye"],["chats","chat"],["beta","rocket"],["usuarios","users"]].map(([id,ic])=>
  `<button class="${tab===id?"on":""}" onclick="go('${id}')" aria-label="${id}">${ico(ic,22)}${b[id]?`<span class="badge">${b[id]}</span>`:""}</button>`).join("");}
-function go(id){tab=id;lastViewHtml="";$("#pageTitle").textContent=TITLES[id][0];$("#pageSub").textContent=TITLES[id][1];renderNav();render();window.scrollTo({top:0})}
+function go(id){tab=id;lastViewHtml="";$("#pageTitle").textContent=TITLES[id][0];$("#pageSub").textContent=TITLES[id][1];renderNav();render();window.scrollTo({top:0});
+ if(id==="portada"&&!heroCandidates.length&&!heroBusy)loadHeroCandidates("");
+ if(id==="servidores"&&Date.now()-healthAt>45000)runHealth()}
 async function rpc(name,args={}){const{data,error}=await sb.rpc(name,args);if(error)throw error;return data}
 async function refreshAll(manual){try{
  const[ov,vi,us,ch]=await Promise.all([rpc("admin_overview"),rpc("admin_web_visits").catch(()=>null),rpc("admin_users_list").catch(()=>[]),rpc("admin_chats").catch(()=>[])]);
  overview=ov;visits=vi;users=Array.isArray(us)?us:(us?.usuarios||[]);chats=Array.isArray(ch)?ch:(ch?.chats||[]);
+ rpc("web_home_hero").then(h=>{heroPinned=h||null;if(tab==="portada")render()}).catch(()=>{});
+ rpc("admin_server_health").then(h=>{healthDb=h;if(tab==="servidores"||tab==="resumen")render()}).catch(()=>{});
+ if(tab==="servidores"&&Date.now()-healthAt>45000)runHealth();
  await fetchBeta();lastOk=new Date();setLive(true);renderNav();render();
  if(manual)toast("Datos actualizados 💛");
 }catch(e){setLive(false);if(manual)toast("No se pudo actualizar: "+(e.message||e))}}
@@ -219,6 +258,12 @@ function vResumen(){const d=overview||{},v=visits||{},disp=d.dispositivos||{};
  ${(v.ahora||d.web_ahora||[]).length?(v.ahora||d.web_ahora).map(p=>`<div class="row">${avatarHtml(p.email)}<div class="grow"><div class="t">${esc(p.email)} ${p.invitado?'<span class="chip violet">invitado</span>':''}</div><div class="s">${p.watching?"🎬 Viendo "+esc(p.watching_title||"una peli"):esc(p.path||"/")} · ${ago(p.last_seen)}</div></div><span class="dot"></span></div>`).join(""):'<div class="empty">Nadie en la web en este momento</div>'}
  <button class="btn ghost small" style="margin-top:12px" onclick="go('visitas')">Ver visitas completas</button></div></div>
  ${viendoCard(v)}
+ <div class="card" style="margin-top:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+ <span class="dot${health&&health.services.some(x=>!x.ok)?" off":""}"></span>
+ <div class="grow" style="flex:1;min-width:220px"><b>Salud de servidores</b>
+ <div style="color:var(--faint);font-size:12.5px">${health?health.services.filter(x=>x.ok).length+"/"+health.services.length+" servicios en línea · comprobado "+ago(health.at):healthDb?"Base de datos "+fmtBytes(healthDb.db_tamano_bytes)+" · "+healthDb.db_conexiones+"/"+healthDb.db_max_conexiones+" conexiones":"Comprobación en vivo de web, Admin, cuentas, catálogo, actualizaciones y correo"}</div></div>
+ <button class="btn ghost small" onclick="go('servidores')">Ver salud completa</button>
+ <button class="btn ghost small" onclick="go('portada')">Elegir portada web</button></div>
  <div class="grid cols2" style="margin-top:16px">
  <div class="card"><h3>Más vistas · general</h3><div class="hint">Reproducciones con telemetría activada (${num(d.consentimiento_on)} sí · ${num(d.consentimiento_off)} no)</div>${topList(d.top_general,"Todavía no hay reproducciones registradas")}</div>
  <div class="card"><h3>Usuarios recientes</h3><div class="hint">Últimas cuentas creadas</div>
@@ -236,18 +281,205 @@ function vVisitas(){const v=visits;if(!v)return `<div class="card empty">Cargand
  ${kpi("Viendo una peli ahora",num((v.viendo_ahora||[]).length),"con el reproductor abierto en la web","play","red")}
  </div>
  ${viendoCard(v)}
+ ${mapaCard(v)}
  <div class="card" style="margin-top:16px"><h3>Visitas por día · últimos 14 días</h3><div class="hint">Hora de República Dominicana. Violeta = invitados sin registro, rojo = con sesión iniciada.</div>
  <div class="chart">${serie.map(x=>{const g=x.invitados||0,r=Math.max((x.visitas||0)-g,0);
   return `<div class="col" title="${esc(x.dia)}: ${x.visitas} visitas (${g} invitados, ${x.personas} personas)"><span class="val">${x.visitas||""}</span><div class="stk" style="height:${Math.max((x.visitas||0)/max*100,2)}%"><div class="seg-g" style="height:${x.visitas?g/x.visitas*100:0}%"></div><div class="seg-r" style="height:${x.visitas?r/x.visitas*100:0}%"></div></div><span class="day">${new Date(x.dia+"T12:00").toLocaleDateString("es-DO",{weekday:"narrow"})}${new Date(x.dia+"T12:00").getDate()}</span></div>`}).join("")}</div>
  <div class="legend"><span><i style="background:#7c5cff"></i>Invitados sin registro</span><span><i style="background:#e50914"></i>Con sesión</span></div></div>
  <div class="grid cols2" style="margin-top:16px">
  <div class="card"><h3>Ahora mismo en vorek.lat</h3><div class="hint">Se actualiza cada 30 segundos</div>
- ${(v.ahora||[]).length?v.ahora.map(p=>`<div class="row">${avatarHtml(p.email)}<div class="grow"><div class="t">${esc(p.email)} ${p.invitado?'<span class="chip violet">invitado</span>':'<span class="chip green">con cuenta</span>'}</div><div class="s">${p.watching?"🎬 Viendo "+esc(p.watching_title||"una peli"):"En "+esc(p.path||"/")} · ${ago(p.last_seen)}</div></div><span class="dot"></span></div>`).join(""):'<div class="empty">Nadie en la web ahora mismo</div>'}</div>
+ ${(v.ahora||[]).length?v.ahora.map(p=>`<div class="row">${avatarHtml(p.email)}<div class="grow"><div class="t">${esc(p.email)} ${p.invitado?'<span class="chip violet">invitado</span>':'<span class="chip green">con cuenta</span>'}</div><div class="s">${p.watching?"🎬 Viendo "+esc(p.watching_title||"una peli"):"En "+esc(p.path||"/")}${p.city||p.country?" · "+flag(p.country_code)+" "+esc(p.city||p.country):""} · ${ago(p.last_seen)}</div></div><span class="dot"></span></div>`).join(""):'<div class="empty">Nadie en la web ahora mismo</div>'}</div>
  <div class="card"><h3>Páginas más visitadas · 30 días</h3><div class="hint">Entradas por ruta, invitados incluidos</div>
  ${(v.rutas_top||[]).length?(()=>{const m=Math.max(...v.rutas_top.map(r=>r.visitas),1);return v.rutas_top.map(r=>`<div class="row"><div class="grow"><div class="t">${esc(r.path)}</div><div class="bar" style="margin-top:7px"><i style="width:${Math.round(r.visitas/m*100)}%"></i></div></div><span class="chip">${num(r.visitas)}</span></div>`).join("")})():'<div class="empty">El conteo detallado por página empieza hoy</div>'}</div></div>
  <div class="card" style="margin-top:16px"><h3>Últimas sesiones</h3><div class="hint">Registrados e invitados, lo más reciente primero</div>
- <div style="overflow-x:auto"><table><tr><th>Quién</th><th>Tipo</th><th>Última página</th><th>Visitas</th><th>Primera vez</th><th>Última actividad</th></tr>
- ${(v.recientes||[]).map(p=>`<tr><td><b>${esc(p.email)}</b></td><td>${p.invitado?'<span class="chip violet">Invitado</span>':'<span class="chip green">Registrado</span>'}</td><td>${esc(p.path||"/")}</td><td>${num(p.visits)}</td><td>${fmtD(p.first_seen)}</td><td>${ago(p.last_seen)}</td></tr>`).join("")}</table></div></div>`}
+ <div style="overflow-x:auto"><table><tr><th>Quién</th><th>Tipo</th><th>Lugar</th><th>Última página</th><th>Visitas</th><th>Primera vez</th><th>Última actividad</th></tr>
+ ${(v.recientes||[]).map(p=>`<tr><td><b>${esc(p.email)}</b></td><td>${p.invitado?'<span class="chip violet">Invitado</span>':'<span class="chip green">Registrado</span>'}</td><td>${p.city||p.country?flag(p.country_code)+" "+esc([p.city,p.country].filter(Boolean).join(", ")):"—"}</td><td>${esc(p.path||"/")}</td><td>${num(p.visits)}</td><td>${fmtD(p.first_seen)}</td><td>${ago(p.last_seen)}</td></tr>`).join("")}</table></div></div>`}
+/* ===== PORTADA WEB ===== */
+const fmtBytes=b=>{b=Number(b||0);if(b<1024)return b+" B";if(b<1048576)return (b/1024).toFixed(0)+" KB";if(b<1073741824)return (b/1048576).toFixed(1)+" MB";return (b/1073741824).toFixed(2)+" GB"};
+const flag=cc=>cc&&/^[A-Z]{2}$/.test(cc)?String.fromCodePoint(...[...cc].map(c=>127397+c.charCodeAt(0))):"🌍";
+function heroNorm(x){return{id:x.id??x.tmdb_id,type:x.type||"movie",title:x.title||x.name||"Sin título",
+ poster:x.poster||x.poster_url||null,backdrop:x.backdrop||x.backdrop_url||x.poster||x.poster_url||null,
+ logo:x.logo||null,year:x.year||null,rating:x.rating?.average??x.rating??null,
+ overview:String(x.overview||"").replace(/<[^>]*>/g," ").trim(),genres:x.genres||[],votes:x.votes??null,verified:x.verified===true}}
+async function loadHeroCandidates(q){
+ heroBusy=true;heroQ=q;render();
+ try{
+  const{data,error}=await sb.functions.invoke("catalogo",{body:q?{action:"search",query:q}:{action:"home"}});
+  if(error)throw error;
+  let items=(data?.items||[]).map(heroNorm).filter(x=>x.verified&&x.backdrop);
+  if(!q)items.sort((a,b)=>((b.votes||0)*(b.rating||0))-((a.votes||0)*(a.rating||0)));
+  heroCandidates=items.slice(0,24);heroSearched=true;
+ }catch(e){toast("No se pudo cargar el catálogo: "+(e.message||e));heroCandidates=[]}
+ heroBusy=false;if(tab==="portada")render()}
+async function setHero(i){const x=heroCandidates[i];if(!x)return;
+ try{heroPinned=await rpc("admin_set_home_hero",{p_item:{type:x.type,id:x.id,title:x.title,
+   backdrop:x.backdrop,poster:x.poster,logo:x.logo,overview:x.overview,year:x.year,rating:x.rating,genres:x.genres}});
+  toast("Portada puesta: «"+x.title+"» ya abre el Inicio de la web 🎬");render()}
+ catch(e){toast("No se pudo poner la portada: "+(e.message||e))}}
+async function clearHero(){
+ try{await rpc("admin_set_home_hero",{p_item:null});heroPinned=null;
+  toast("Portada automática otra vez: famosas rotando a diario 💛");render()}
+ catch(e){toast("No se pudo volver a automática: "+(e.message||e))}}
+function vPortada(){const h=heroPinned;
+ const current=h===undefined?`<div class="card empty">Cargando la portada actual…</div>`
+  :h?`<div class="hero-preview">${h.backdrop?`<img class="bg" src="${esc(h.backdrop)}" alt="">`:""}
+    <div class="copy"><span class="chip green" style="align-self:flex-start">Fijada por ti · ${ago(h.updated_at)}</span>
+    <h3>${esc(h.title)}</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip red">${esc(TYPE_LABEL[h.type]||h.type)}</span>
+    ${h.year?`<span class="chip">${h.year}</span>`:""}${h.rating?`<span class="chip">★ ${Number(h.rating).toFixed(1)}</span>`:""}
+    ${(h.genres||[]).slice(0,3).map(g=>`<span class="chip">${esc(g)}</span>`).join("")}</div>
+    ${h.overview?`<p>${esc(h.overview)}</p>`:""}
+    <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:4px">
+    <a class="btn small" style="text-decoration:none" href="https://vorek.lat/app" target="_blank" rel="noopener">Verla en la web</a>
+    <button class="btn ghost small" onclick="clearHero()">Volver a automática</button></div></div></div>`
+  :`<div class="card"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <span class="chip violet">Automática</span><b>Películas muy famosas rotando cada día</b></div>
+    <p style="color:var(--mut);line-height:1.65;font-size:14px;margin-top:10px">Ahora mismo el Inicio de vorek.lat abre con una película muy famosa (5.000+ votos) que cambia a diario.
+    Elige una abajo y esa será la portada fija hasta que la cambies o vuelvas a automática. En perfil Niños, si la portada no es apta, la web usa la automática.</p></div>`;
+ const cards=heroCandidates.map((x,i)=>{const on=h&&h.type===x.type&&Number(h.id)===Number(x.id);
+  return `<button class="pickcard ${on?"on":""}" onclick="setHero(${i})" title="Poner «${esc(x.title)}» de portada">
+   <span class="thumb" style="display:block"><img loading="lazy" src="${esc(x.backdrop)}" alt="">
+   ${on?'<span class="chip green" style="position:absolute;top:10px;left:10px">Portada actual</span>':""}</span>
+   <span class="meta" style="display:block"><b>${esc(x.title)}</b>
+   <span>${esc(TYPE_LABEL[x.type]||x.type)}${x.year?" · "+x.year:""}${x.rating?" · ★ "+Number(x.rating).toFixed(1):""}${x.votes?" · "+num(x.votes)+" votos":""}</span>
+   <span style="display:block;margin-top:8px;color:${on?"var(--green)":"#ff8b94"};font-weight:850">${on?"✓ Es la portada":"Poner de portada"}</span></span></button>`}).join("");
+ return `${current}
+ <div class="card" style="margin-top:16px"><h3>Elegir otra portada</h3>
+ <div class="hint">Busca en el catálogo real de la web o elige entre las más famosas. Solo aparecen títulos verificados disponibles.</div>
+ <form style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px" onsubmit="event.preventDefault();loadHeroCandidates(document.getElementById('heroSearch').value.trim())">
+ <label class="search" style="flex:1;min-width:min(320px,100%)">${ico("eye",18)}<input id="heroSearch" placeholder="Buscar peli, serie, anime…" value="${esc(heroQ)}"></label>
+ <button class="btn small" type="submit">Buscar</button>
+ ${heroQ?`<button class="btn ghost small" type="button" onclick="loadHeroCandidates('')">Ver famosas</button>`:""}</form>
+ ${heroBusy?'<div class="empty">Cargando catálogo…</div>'
+   :cards?`<div class="pickgrid">${cards}</div>`
+   :`<div class="empty">${heroSearched?"Sin resultados con portada disponible. Prueba otro título.":"Toca Buscar o espera las famosas."}</div>`}
+ </div>`}
+/* ===== MAPA DE VISITAS ===== */
+const LAND=[
+ [[-168,66],[-140,70],[-125,72],[-110,68],[-95,69],[-85,66],[-80,62],[-78,58],[-65,50],[-55,47],[-65,44],[-70,42],[-74,39],[-76,35],[-80,32],[-81,26],[-84,30],[-89,30],[-94,29],[-97,26],[-97,22],[-94,18],[-90,21],[-87,21],[-88,16],[-83,9],[-79,9],[-83,15],[-92,15],[-97,16],[-102,20],[-105,23],[-110,24],[-114,29],[-117,33],[-122,37],[-124,46],[-130,54],[-145,60],[-158,58],[-165,60]],
+ [[-45,60],[-30,68],[-22,70],[-25,76],[-40,80],[-55,76],[-58,68],[-53,64]],
+ [[-79,9],[-72,12],[-64,10],[-52,5],[-44,-3],[-35,-8],[-39,-15],[-40,-22],[-48,-26],[-52,-33],[-58,-39],[-65,-41],[-65,-45],[-67,-50],[-69,-54],[-71,-54],[-74,-50],[-73,-44],[-73,-37],[-71,-30],[-70,-20],[-75,-15],[-79,-8],[-80,-4],[-77,1],[-80,5]],
+ [[-17,15],[-10,31],[0,36],[10,37],[20,32],[30,31],[35,28],[40,20],[43,12],[51,12],[51,10],[42,-2],[40,-10],[36,-20],[33,-26],[28,-33],[20,-35],[16,-28],[13,-18],[12,-6],[9,0],[9,4],[-8,5],[-13,8]],
+ [[-9,43],[-2,49],[0,51],[5,53],[8,55],[8,57],[18,56],[21,60],[25,60],[30,62],[28,71],[40,67],[50,69],[68,70],[90,75],[110,74],[130,72],[150,70],[170,66],[178,65],[162,60],[156,51],[142,50],[140,40],[129,33],[122,31],[120,25],[110,20],[108,12],[103,6],[100,8],[98,16],[92,16],[89,22],[80,15],[77,8],[72,20],[66,25],[57,26],[52,29],[48,30],[44,29],[35,36],[30,36],[27,37],[23,36],[19,42],[12,44],[7,44],[3,43],[-2,37],[-9,37]],
+ [[113,-22],[114,-28],[115,-34],[118,-35],[124,-33],[130,-32],[136,-35],[140,-38],[145,-38],[150,-37],[153,-30],[153,-25],[150,-22],[146,-19],[142,-11],[142,-14],[136,-15],[132,-11],[126,-14],[122,-17],[118,-20]],
+ [[130,31],[133,34],[137,35],[140,36],[141,40],[142,44],[140,42],[139,38],[136,34],[132,33]],
+ [[-5,50],[-3,53],[-5,56],[-3,58],[0,54],[1,51]]];
+const proj=(lon,lat)=>[((lon+180)/360*1000).toFixed(1),((78-lat)/136*460).toFixed(1)];
+function mapaCard(v){const pts=v.mapa||[],now=v.mapa_ahora||[],paises=v.paises||[];
+ const con=v.con_ubicacion_30d||0,sin=v.sin_ubicacion_30d||0;
+ const land=LAND.map(poly=>`<polygon class="land" points="${poly.map(([lon,lat])=>proj(lon,lat).join(",")).join(" ")}"/>`).join("");
+ const maxV=Math.max(...pts.map(p=>p.visitas||0),1);
+ const dots=pts.map(p=>{const[x,y]=proj(p.lon,p.lat);const r=4+Math.sqrt((p.visitas||1)/maxV)*11;
+  return `<circle class="mappt" cx="${x}" cy="${y}" r="${r.toFixed(1)}" opacity=".82"><title>${esc(p.city||p.country)} · ${num(p.visitas)} visitas · ${num(p.personas)} personas</title></circle>`}).join("");
+ const nowDots=now.map(p=>{const[x,y]=proj(p.lon,p.lat);
+  return `<circle class="mapnow" cx="${x}" cy="${y}" r="6"><title>Ahora: ${esc(p.city||p.country)} · ${num(p.personas)} persona(s)</title></circle>`}).join("");
+ const maxP=Math.max(...paises.map(p=>p.visitas||0),1);
+ return `<div class="card" style="margin-top:16px"><h3>Mapa de visitas · últimos 30 días</h3>
+ <div class="hint">Ubicación aproximada por país/ciudad (sin guardar IP). Rojo = visitas del mes, verde parpadeante = en la web ahora mismo.
+ ${con?num(con)+" visitas con ubicación":""}${sin?" · "+num(sin)+" sin ubicación (anteriores al mapa o sin permiso de red)":""}</div>
+ <div class="mapwrap"><svg viewBox="0 0 1000 460" role="img" aria-label="Mapa mundial de visitas">${land}${dots}${nowDots}</svg></div>
+ ${pts.length?`<div class="grid cols2" style="margin-top:16px">
+  <div><h3 style="font-size:14px">Países</h3><div class="hint">Visitas en 30 días</div>
+  ${paises.map(p=>`<div class="row"><span style="font-size:20px">${flag(p.country_code)}</span>
+   <div class="grow"><div class="t">${esc(p.country)}</div>
+   <div class="bar" style="margin-top:6px"><i style="width:${Math.round(p.visitas/maxP*100)}%"></i></div></div>
+   <span class="chip">${num(p.visitas)} visitas</span><span class="chip violet">${num(p.invitados)} invitados</span></div>`).join("")}</div>
+  <div><h3 style="font-size:14px">Ciudades</h3><div class="hint">Donde más entran a vorek.lat</div>
+  ${pts.slice(0,10).map(p=>`<div class="row"><span style="font-size:18px">${flag(p.country_code)}</span>
+   <div class="grow"><div class="t">${esc(p.city||p.country)}</div><div class="s">${esc(p.country)} · última ${ago(p.ultima)}</div></div>
+   <span class="chip red">${num(p.visitas)}</span></div>`).join("")}</div></div>`
+ :`<div class="empty">El mapa se empieza a llenar con las visitas nuevas desde hoy: cada persona que entre a vorek.lat (registrada o invitada) aparecerá aquí con su país y ciudad aproximados 🌍</div>`}
+ </div>`}
+/* ===== SALUD DE SERVIDORES ===== */
+async function timed(fn){const t=performance.now();
+ try{const r=await fn();return{...r,ms:Math.round(performance.now()-t)}}
+ catch(e){return{ok:false,ms:Math.round(performance.now()-t),detail:"No respondió: "+(e.message||e)}}}
+async function fetchCheck(url,opts={},timeout=12000){
+ const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),timeout);
+ try{const r=await fetch(url,{cache:"no-store",signal:ctrl.signal,...opts});
+  return{r,ok:r.ok,status:r.status}}finally{clearTimeout(to)}}
+async function runHealth(){if(healthBusy)return;healthBusy=true;healthAt=Date.now();
+ if(tab==="servidores")render();
+ const B=SUPABASE_URL;
+ const checks=[
+  ["Web oficial","vorek.lat · presentación y app web",async()=>{
+    const{r,ok,status}=await fetchCheck("https://vorek.lat/?salud="+Date.now());
+    const txt=ok?await r.text():"";
+    return{ok:ok&&txt.includes("VREK"),detail:ok?"Responde 200 · "+fmtBytes(txt.length):"HTTP "+status}}],
+  ["Admin web","admin.vorek.lat · este panel",async()=>{
+    const{r,ok,status}=await fetchCheck("https://admin.vorek.lat/?salud="+Date.now());
+    const txt=ok?await r.text():"";
+    return{ok:ok&&txt.includes("VREK Admin"),detail:ok?"Responde 200 · "+fmtBytes(txt.length):"HTTP "+status}}],
+  ["Cuentas y sesiones","Supabase Auth · entrar, registrarse, códigos",async()=>{
+    const{r,ok,status}=await fetchCheck(B+"/auth/v1/health",{headers:{apikey:SUPABASE_KEY}});
+    let v="";try{v=(await r.json())?.version||""}catch(e){}
+    return{ok,detail:ok?"Auth saludable"+(v?" · v"+v:""):"HTTP "+status}}],
+  ["Base de datos","Supabase Postgres · perfiles, chats, visitas",async()=>{
+    const h=await rpc("admin_server_health");healthDb=h;
+    return{ok:true,detail:fmtBytes(h.db_tamano_bytes)+" · "+h.db_conexiones+"/"+h.db_max_conexiones+" conexiones · caché "+(h.db_cache_hit??"—")+"%"}}],
+  ["Catálogo","Edge Function catalogo · películas y series de la web",async()=>{
+    const{data,error}=await sb.functions.invoke("catalogo",{body:{action:"home"}});
+    if(error)throw error;
+    const n=data?.items?.length||0;
+    return{ok:n>0,warn:n>0&&n<20,detail:num(n)+" títulos verificados ahora"}}],
+  ["Actualizaciones","Storage vrek-updates · manifiestos PC/Android/Admin",async()=>{
+    const names=["pc-beta.json","movil-beta.json","admin-estable.json"];const vers=[];
+    for(const n of names){const{r,ok}=await fetchCheck(B+"/storage/v1/object/public/vrek-updates/"+n+"?v="+Date.now());
+     if(!ok)throw new Error("Falta "+n);vers.push(n.replace(".json","")+" "+(await r.json()).version)}
+    return{ok:true,detail:vers.join(" · ")}}],
+  ["Descarga Android","Enlace siempre a la última estable",async()=>{
+    const{r,status}=await fetchCheck(B+"/functions/v1/descargar",{method:"HEAD",redirect:"manual"});
+    return{ok:status>=200&&status<400,detail:"HTTP "+status+(r.headers.get("location")?" · redirige al APK":"")}}],
+  ["Correo corporativo","DNS MX de vorek.lat → Zoho Mail",async()=>{
+    const{r,ok}=await fetchCheck("https://dns.google/resolve?name=vorek.lat&type=MX");
+    const d=ok?await r.json():{};const ans=(d.Answer||[]).map(a=>a.data).join(" ");
+    return{ok:/zoho/i.test(ans),detail:/zoho/i.test(ans)?"MX de Zoho activos ("+(d.Answer||[]).length+")":"MX no apunta a Zoho"}}],
+  ["DNS de dominios","vorek.lat y admin.vorek.lat resuelven",async()=>{
+    const get=async(u)=>{const{r}=await fetchCheck(u);return r.json()};
+    const[a,c]=await Promise.all([get("https://dns.google/resolve?name=vorek.lat&type=A"),
+      get("https://dns.google/resolve?name=admin.vorek.lat&type=CNAME")]);
+    const okA=(a.Answer||[]).length>0,okC=(c.Answer||[]).some(x=>/github\.io/.test(x.data));
+    return{ok:okA&&okC,detail:(okA?"vorek.lat ✓":"vorek.lat ✗")+" · "+(okC?"admin → GitHub Pages ✓":"admin ✗")}}],
+ ];
+ const services=await Promise.all(checks.map(async([name,desc,fn])=>{
+  const r=await timed(fn);
+  const warn=r.ok&&(r.warn||r.ms>4000);
+  return{name,desc,ok:r.ok,warn,ms:r.ms,detail:r.detail||""}}));
+ health={at:new Date(),services};healthBusy=false;
+ if(tab==="servidores"||tab==="resumen")render()}
+function vServidores(){const h=health,db=healthDb;
+ const svc=h?h.services:[];
+ const bad=svc.filter(x=>!x.ok).length,warn=svc.filter(x=>x.ok&&x.warn).length;
+ const banner=!h?`<div class="card empty">${healthBusy?"Comprobando cada servidor en vivo…":"Pulsa Comprobar ahora"}</div>`
+  :`<div class="card" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+    <span class="dot${bad?" off":""}" style="${bad?"background:var(--red2);box-shadow:0 0 0 4px rgba(229,9,20,.18)":""}"></span>
+    <div class="grow" style="flex:1;min-width:220px"><b style="font-size:17px">${bad?bad+" servicio(s) con problema":warn?"Todo funciona, "+warn+" lento(s)":"Todo el ecosistema está saludable 🎉"}</b>
+    <div style="color:var(--faint);font-size:12.5px">Comprobado ${ago(h.at)} desde tu navegador, en vivo. Se repite solo cada 45 s en esta pantalla.</div></div>
+    <button class="btn small" onclick="healthAt=0;runHealth()" ${healthBusy?"disabled":""}>${healthBusy?"Comprobando…":"Comprobar ahora"}</button></div>`;
+ const cards=svc.map(x=>`<div class="card svc"><span class="st ${!x.ok?"bad":x.warn?"warn":"ok"}"></span>
+  <div class="grow" style="flex:1;min-width:0"><div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap">
+  <b>${esc(x.name)}</b><span class="chip ${!x.ok?"red":x.warn?"amber":"green"}">${!x.ok?"Caído":x.warn?"Lento":"En línea"}</span>
+  <span class="chip">${num(x.ms)} ms</span></div>
+  <div style="color:var(--faint);font-size:12.5px;margin-top:3px">${esc(x.desc)}</div>
+  <div style="color:var(--mut);font-size:13px;margin-top:7px;word-break:break-word">${esc(x.detail)}</div></div></div>`).join("");
+ const dbCard=db?`<div class="card" style="margin-top:16px"><h3>Base de datos por dentro</h3>
+  <div class="hint">Datos reales de Postgres y Storage, ahora mismo</div>
+  <div class="grid kpis">
+  ${kpi("Tamaño BD",fmtBytes(db.db_tamano_bytes),num(db.usuarios_total)+" cuentas registradas","database","blue")}
+  ${kpi("Conexiones",num(db.db_conexiones)+" / "+num(db.db_max_conexiones),num(db.db_conexiones_activas)+" activas ahora","activity","violet")}
+  ${kpi("Caché BD",(db.db_cache_hit??"—")+"%","lecturas servidas desde memoria","chart","green")}
+  ${kpi("Web en línea",num(db.web_en_linea),"último latido "+ago(db.ultimo_latido_web),"globe")}
+  ${kpi("Visitas 24 h",num(db.visitas_24h),"última "+ago(db.ultima_visita_web),"eye","amber")}
+  ${kpi("Actualizaciones guardadas",num(db.actualizaciones_archivos)+" archivos",fmtBytes(db.actualizaciones_bytes)+" en Storage","rocket")}
+  ${kpi("Chats sin leer",num(db.chats_sin_leer),"soporte + directo con VOREK","chat")}
+  ${kpi("Portada web",db.portada_fijada?esc(db.portada_fijada):"Automática",db.portada_fijada?"fijada por ti en Portada web":"famosas rotando a diario","image","violet")}
+  </div></div>`:"";
+ return `${banner}${svc.length?`<div class="grid cols2" style="margin-top:16px">${cards}</div>`:""}${dbCard}
+ <div class="card" style="margin-top:16px"><h3>Qué no se puede comprobar desde aquí</h3>
+ <div class="hint">Honesto, sin inventar estados</div>
+ <p style="color:var(--mut);line-height:1.65;font-size:14px">GitHub Actions (compilación) y la cuota de Supabase/Zoho no exponen su estado a este panel sin claves de esas consolas:
+ si una compilación falla, se ve en GitHub; si el correo deja de llegar, el chequeo de DNS de arriba avisa de la parte que sí se puede ver.
+ La IA de soporte depende de su clave en Supabase Secrets: si falta, el chat guarda el mensaje y responde el equipo.</p></div>`}
 function chatRow(c){const kind=c.kind||c.tipo||"support";const unread=c.sin_leer||0;
  return `<button class="chatitem ${chatSel&&chatSel.user===c.user_id&&chatSel.kind===kind?"on":""}" onclick="openChat('${c.user_id}','${kind}')">
  ${avatarHtml(c.email,c.foto||c.avatar_url,44)}<span class="grow" style="min-width:0;text-align:left">
@@ -492,7 +724,7 @@ function vControl(){const rels=betaData?.releases||[];
  <div class="card" style="margin-top:16px"><h3>Este panel</h3><div class="hint">admin.vorek.lat · mismo cerebro que VREK Admin de escritorio</div>
  <p style="color:var(--mut);line-height:1.65;font-size:14px">Todo lo que hace la app Admin está aquí: resumen en vivo, visitas con invitados, chats de soporte y directos, usuarios, más vistas, quejas con respuesta, errores, aprobación de betas a estable con nombre/descripción/obligatoria, desarrolladores, mensajes y control de versiones. Los datos vienen de las mismas funciones protegidas del servidor: solo tu cuenta de propietario puede leerlos o cambiarlos, aunque alguien conozca esta dirección.</p></div>`}
 function render(){const v=$("#view");if(!overview){if(lastViewHtml!=="loading"){lastViewHtml="loading";v.innerHTML='<div class="card empty">Cargando tu panel…</div>'}return}
- const html={resumen:vResumen,visitas:vVisitas,chats:vChats,usuarios:vUsuarios,masvistas:vMasVistas,quejas:vQuejas,errores:vErrores,beta:vBeta,devs:vDevs,mensajes:vMensajes,control:vControl}[tab]();
+ const html={resumen:vResumen,visitas:vVisitas,portada:vPortada,chats:vChats,usuarios:vUsuarios,masvistas:vMasVistas,quejas:vQuejas,errores:vErrores,beta:vBeta,devs:vDevs,mensajes:vMensajes,servidores:vServidores,control:vControl}[tab]();
  if(html===lastViewHtml)return;
  const ae=document.activeElement;
  const focusKey=ae&&v.contains(ae)?(ae.id||ae.className||ae.tagName):null;
