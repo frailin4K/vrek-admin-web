@@ -159,7 +159,12 @@ const NAV=[["PRINCIPAL",[["resumen","grid","Resumen"],["visitas","eye","Visitas 
 ["COMUNIDAD",[["masvistas","chart","Más vistas"],["quejas","flag","Quejas"],["errores","alert","Errores"]]],
 ["SISTEMA",[["beta","rocket","Beta"],["devs","code","Desarrolladores"],["mensajes","mail","Mensajes"],["control","sliders","Control"]]]];
 const TITLES={resumen:["Resumen","Todo VREK de un vistazo, en vivo"],visitas:["Visitas web","Quién entra a vorek.lat, registrado o invitado"],chats:["Chats","Soporte y mensajes directos con tus usuarios"],usuarios:["Usuarios","Todas las cuentas y su actividad"],masvistas:["Más vistas","Lo que más se reproduce en cada plataforma"],quejas:["Quejas e ideas","Lo que te escriben tus usuarios"],errores:["Errores","Fallos recientes de las apps"],beta:["Beta","Aprueba y publica actualizaciones a estable"],devs:["Desarrolladores","Postulaciones y betas de la comunidad"],mensajes:["Mensajes","Avisos para los desarrolladores"],control:["Control","Versiones, descargas y enlaces del ecosistema"]};
-let me=null,overview=null,visits=null,users=[],chats=[],betaData=null,tab="resumen",chatSel=null,chatMsgs=[],lastOk=null,userQ="",chatKindFilter="todos";
+let me=null,overview=null,visits=null,users=[],chats=[],betaData=null,tab="resumen",chatSel=null,chatMsgs=[],lastOk=null,userQ="",chatKindFilter="todos",userPlatform="todos";
+const PLAT_LABEL={pc:"PC",movil:"Android",web:"Web"};
+const TYPE_LABEL={movie:"Película",tv:"Serie",anime:"Anime",novel:"Novela",wwe:"WWE"};
+function viendoCard(v){const list=v?.viendo_ahora||[];
+ return `<div class="card" style="margin-top:16px"><h3>Viendo ahora en la web</h3><div class="hint">${list.length?num(list.length)+" persona(s) con el reproductor abierto en vorek.lat":"Nadie está viendo nada en la web en este momento"} · se actualiza cada 30 segundos</div>
+ ${list.length?list.map(p=>`<div class="row">${avatarHtml(p.email)}<div class="grow"><div class="t">${esc(p.title||"Sin título")} ${p.type?`<span class="chip red">${esc(TYPE_LABEL[p.type]||p.type)}</span>`:""}</div><div class="s">${esc(p.email)} ${p.invitado?"· invitado sin cuenta":""} · desde ${p.desde?ago(p.desde):"ahora mismo"}</div></div><span class="chip green">viendo</span></div>`).join(""):'<div class="empty">Cuando alguien le dé Reproducir en la web, aparece aquí con la peli que está viendo 🎬</div>'}</div>`}
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),4200)}
 function badges(){const d=overview||{};return{chats:d.chats_sin_leer||0,quejas:d.quejas_nuevas||0,
  beta:(betaData?.releases||[]).filter(r=>r.status==="pendiente").length,
@@ -200,6 +205,7 @@ function vResumen(){const d=overview||{},v=visits||{},disp=d.dispositivos||{};
  return `<div class="grid kpis">
  ${kpi("Usuarios registrados",num(d.usuarios_total),"+"+num(d.usuarios_hoy)+" en las últimas 24 h","users")}
  ${kpi("En la web ahora",num(v.en_linea??d.web_en_linea),num(v.en_linea_invitados)+" invitados · "+num(v.en_linea_registrados)+" con cuenta","globe","violet")}
+ ${kpi("Viendo una peli (web)",num((v.viendo_ahora||[]).length),(v.viendo_ahora||[]).length?esc((v.viendo_ahora[0].title||"")+" · "+(v.viendo_ahora[0].email||"")):"nadie con el reproductor abierto","play","red")}
  ${kpi("Visitas hoy",num(v.visitas_hoy),num(v.visitas_hoy_invitados)+" sin registrarse","eye","blue")}
  ${kpi("Activos ahora (apps)",num(d.activos_ahora),num(d.activos_30min)+" en 30 min · "+num(d.activos_24h)+" en 24 h","play","green")}
  ${kpi("Reproducciones",num(d.reproducciones_total),num(d.reproducciones_hoy)+" hoy","chart","amber")}
@@ -209,8 +215,9 @@ function vResumen(){const d=overview||{},v=visits||{},disp=d.dispositivos||{};
  <div class="card"><h3>Usuarios por plataforma</h3><div class="hint">Presencia real de PC, Android y web</div>
  ${dev("pc","PC · Windows","monitor")}${dev("movil","Android","phone")}${dev("web","Web · vorek.lat","globe")}</div>
  <div class="card"><h3>Web en vivo</h3><div class="hint">${num(d.web_visitas_total)} visitas acumuladas · ${num(d.web_sesiones_total)} sesiones · invitados incluidos</div>
- ${(v.ahora||d.web_ahora||[]).length?(v.ahora||d.web_ahora).map(p=>`<div class="row">${avatarHtml(p.email)}<div class="grow"><div class="t">${esc(p.email)} ${p.invitado?'<span class="chip violet">invitado</span>':''}</div><div class="s">${esc(p.path||"/")} · ${ago(p.last_seen)}</div></div><span class="dot"></span></div>`).join(""):'<div class="empty">Nadie en la web en este momento</div>'}
+ ${(v.ahora||d.web_ahora||[]).length?(v.ahora||d.web_ahora).map(p=>`<div class="row">${avatarHtml(p.email)}<div class="grow"><div class="t">${esc(p.email)} ${p.invitado?'<span class="chip violet">invitado</span>':''}</div><div class="s">${p.watching?"🎬 Viendo "+esc(p.watching_title||"una peli"):esc(p.path||"/")} · ${ago(p.last_seen)}</div></div><span class="dot"></span></div>`).join(""):'<div class="empty">Nadie en la web en este momento</div>'}
  <button class="btn ghost small" style="margin-top:12px" onclick="go('visitas')">Ver visitas completas</button></div></div>
+ ${viendoCard(v)}
  <div class="grid cols2" style="margin-top:16px">
  <div class="card"><h3>Más vistas · general</h3><div class="hint">Reproducciones con telemetría activada (${num(d.consentimiento_on)} sí · ${num(d.consentimiento_off)} no)</div>${topList(d.top_general,"Todavía no hay reproducciones registradas")}</div>
  <div class="card"><h3>Usuarios recientes</h3><div class="hint">Últimas cuentas creadas</div>
@@ -225,14 +232,16 @@ function vVisitas(){const v=visits;if(!v)return `<div class="card empty">Cargand
  ${kpi("Visitas 30 días",num(v.visitas_30d),num(v.registros_7d)+" registros nuevos en 7 días","users","green")}
  ${kpi("Sesiones totales",num(v.sesiones_total),num(v.sesiones_invitados)+" de invitados sin cuenta","monitor","amber")}
  ${kpi("Visitas acumuladas",num(Math.max(total,legacy)),"Conteo desde que existe el registro de presencia","flag")}
+ ${kpi("Viendo una peli ahora",num((v.viendo_ahora||[]).length),"con el reproductor abierto en la web","play","red")}
  </div>
+ ${viendoCard(v)}
  <div class="card" style="margin-top:16px"><h3>Visitas por día · últimos 14 días</h3><div class="hint">Hora de República Dominicana. Violeta = invitados sin registro, rojo = con sesión iniciada.</div>
  <div class="chart">${serie.map(x=>{const g=x.invitados||0,r=Math.max((x.visitas||0)-g,0);
   return `<div class="col" title="${esc(x.dia)}: ${x.visitas} visitas (${g} invitados, ${x.personas} personas)"><span class="val">${x.visitas||""}</span><div class="stk" style="height:${Math.max((x.visitas||0)/max*100,2)}%"><div class="seg-g" style="height:${x.visitas?g/x.visitas*100:0}%"></div><div class="seg-r" style="height:${x.visitas?r/x.visitas*100:0}%"></div></div><span class="day">${new Date(x.dia+"T12:00").toLocaleDateString("es-DO",{weekday:"narrow"})}${new Date(x.dia+"T12:00").getDate()}</span></div>`}).join("")}</div>
  <div class="legend"><span><i style="background:#7c5cff"></i>Invitados sin registro</span><span><i style="background:#e50914"></i>Con sesión</span></div></div>
  <div class="grid cols2" style="margin-top:16px">
  <div class="card"><h3>Ahora mismo en vorek.lat</h3><div class="hint">Se actualiza cada 30 segundos</div>
- ${(v.ahora||[]).length?v.ahora.map(p=>`<div class="row">${avatarHtml(p.email)}<div class="grow"><div class="t">${esc(p.email)} ${p.invitado?'<span class="chip violet">invitado</span>':'<span class="chip green">con cuenta</span>'}</div><div class="s">En ${esc(p.path||"/")} · ${ago(p.last_seen)}</div></div><span class="dot"></span></div>`).join(""):'<div class="empty">Nadie en la web ahora mismo</div>'}</div>
+ ${(v.ahora||[]).length?v.ahora.map(p=>`<div class="row">${avatarHtml(p.email)}<div class="grow"><div class="t">${esc(p.email)} ${p.invitado?'<span class="chip violet">invitado</span>':'<span class="chip green">con cuenta</span>'}</div><div class="s">${p.watching?"🎬 Viendo "+esc(p.watching_title||"una peli"):"En "+esc(p.path||"/")} · ${ago(p.last_seen)}</div></div><span class="dot"></span></div>`).join(""):'<div class="empty">Nadie en la web ahora mismo</div>'}</div>
  <div class="card"><h3>Páginas más visitadas · 30 días</h3><div class="hint">Entradas por ruta, invitados incluidos</div>
  ${(v.rutas_top||[]).length?(()=>{const m=Math.max(...v.rutas_top.map(r=>r.visitas),1);return v.rutas_top.map(r=>`<div class="row"><div class="grow"><div class="t">${esc(r.path)}</div><div class="bar" style="margin-top:7px"><i style="width:${Math.round(r.visitas/m*100)}%"></i></div></div><span class="chip">${num(r.visitas)}</span></div>`).join("")})():'<div class="empty">El conteo detallado por página empieza hoy</div>'}</div></div>
  <div class="card" style="margin-top:16px"><h3>Últimas sesiones</h3><div class="hint">Registrados e invitados, lo más reciente primero</div>
@@ -270,16 +279,32 @@ async function sendChat(){const inp=$("#chatInput");const txt=inp.value.trim();i
  await openChat(chatSel.user,chatSel.kind);refreshAll()}catch(e){toast("No se pudo enviar: "+(e.message||e));inp.disabled=false}}
 async function setAi(on){try{await rpc("admin_set_ai",{p_user:chatSel.user,p_enabled:on});
  toast(on?"IA de soporte activada para este chat":"IA apagada: respondes tú personalmente");refreshAll()}catch(e){toast("No se pudo cambiar la IA");refreshAll()}}
-function vUsuarios(){const q=userQ.toLowerCase();const list=users.filter(u=>!q||String(u.email||"").toLowerCase().includes(q));
- return `<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+function vUsuarios(){const q=userQ.toLowerCase();
+ const plats=u=>Array.isArray(u.plataformas)?u.plataformas:[];
+ const countPlat=p=>users.filter(u=>plats(u).includes(p)).length;
+ const sinPlat=users.filter(u=>!plats(u).length).length;
+ const total=overview?.usuarios_total??users.length;
+ const list=users.filter(u=>(!q||String(u.email||"").toLowerCase().includes(q))
+   &&(userPlatform==="todos"||(userPlatform==="sin"?!plats(u).length:plats(u).includes(userPlatform))));
+ const filtro=(k,label,n)=>`<button class="tab ${userPlatform===k?"on":""}" onclick="userPlatform='${k}';render()">${label} · ${num(n)}</button>`;
+ return `<div class="grid kpis" style="margin-bottom:16px">
+ ${kpi("Usuarios en total",num(total),"+"+num(overview?.usuarios_hoy)+" en las últimas 24 h","users")}
+ ${kpi("PC · Windows",num(countPlat("pc")),"activos en 7 días","monitor","blue")}
+ ${kpi("Android",num(countPlat("movil")),"activos en 7 días","phone","green")}
+ ${kpi("Web",num(countPlat("web")),"activos en 7 días en vorek.lat","globe","violet")}
+ ${kpi("Sin actividad reciente",num(sinPlat),"sin plataforma en 7 días","eye","amber")}
+ </div>
+ <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px">
  <label class="search">${ico("eye",18)}<input placeholder="Buscar por correo…" value="${esc(userQ)}" oninput="userQ=this.value;render();const i=document.querySelector('.search input');i.focus();i.setSelectionRange(i.value.length,i.value.length)"></label>
- <span class="pill">${num(users.length)} cuentas en total</span></div>
- <div class="card"><div style="overflow-x:auto"><table><tr><th>Usuario</th><th>Dispositivos</th><th>Versión</th><th>Registrado</th><th>Última actividad</th><th></th></tr>
+ <div class="tabs">${filtro("todos","Todos",users.length)}${filtro("pc","PC",countPlat("pc"))}${filtro("movil","Android",countPlat("movil"))}${filtro("web","Web",countPlat("web"))}${filtro("sin","Sin actividad",sinPlat)}</div>
+ <span class="pill">Mostrando ${num(list.length)} de ${num(total)} cuentas</span></div>
+ <div class="card"><div style="overflow-x:auto"><table><tr><th>Usuario</th><th>Plataformas · 7 días</th><th>Dispositivos</th><th>Versión</th><th>Registrado</th><th>Última actividad</th><th></th></tr>
  ${list.map(u=>`<tr><td><div style="display:flex;gap:11px;align-items:center">${avatarHtml(u.email,u.foto||u.avatar_url,38)}<b>${esc(u.email)}</b>${u.sin_leer_directo?`<span class="badge">${u.sin_leer_directo}</span>`:""}</div></td>
+ <td>${plats(u).length?plats(u).map(p=>`<span class="chip ${p==="web"?"violet":p==="movil"?"green":"blue"}">${esc(PLAT_LABEL[p]||p)}</span>`).join(" "):'<span class="chip">—</span>'}</td>
  <td>${num(u.dispositivos)}</td><td>${u.version?`<span class="chip">${esc(u.version)}</span>`:"—"}</td>
  <td>${fmtD(u.created_at)}</td><td>${ago(u.ultima_actividad||u.last_sign_in_at)}</td>
  <td style="white-space:nowrap"><button class="btn small" onclick="writeUser('${u.id}')">Escribirle</button>
- <button class="btn ghost small" onclick="openUserChat('${u.id}','soporte')">Soporte</button></td></tr>`).join("")||'<tr><td colspan="6"><div class="empty">Ningún usuario coincide</div></td></tr>'}
+ <button class="btn ghost small" onclick="openUserChat('${u.id}','soporte')">Soporte</button></td></tr>`).join("")||'<tr><td colspan="7"><div class="empty">Ningún usuario coincide con ese filtro</div></td></tr>'}
  </table></div></div>`}
 async function writeUser(id){go("chats");chatKindFilter="directo";await openChat(id,"directo")}
 async function openUserChat(id,kind){go("chats");chatKindFilter=kind;await openChat(id,kind)}
