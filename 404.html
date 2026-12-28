@@ -275,7 +275,9 @@ function vResumen(){const d=overview||{},v=visits||{},disp=d.dispositivos||{};
  const dev=(k,label,icon)=>{const x=disp[k]||{};return `<div class="row"><span class="ico" style="width:38px;height:38px;border-radius:12px;background:var(--card2);display:grid;place-items:center;color:var(--mut)">${ico(icon,19)}</span>
  <div class="grow"><div class="t">${label}</div><div class="s">${num(x.dispositivos_7d)} dispositivos en 7 días</div></div>
  <span class="chip green">${num(x.ahora)} ahora</span><span class="chip">${num(x["24h"])} · 24 h</span><span class="chip">${num(x["7d"])} · 7 d</span></div>`};
- return `<div class="grid kpis">
+ return `<div class="card" style="margin-bottom:16px"><h3>Membresías, en simple</h3><div class="hint">Aquí ves quién pagó, regalas membresías, creas códigos y revisas el dinero. El dinero lo calcula el servidor; aquí solo se muestra.</div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${[["sec-resumen","1 · Resumen"],["sec-miembros","2 · Miembros"],["sec-regalar","3 · Regalar"],["sec-codigos","4 · Códigos"],["sec-ingresos","5 · Ingresos"]].map(x=>`<button class="btn ghost small" onclick="goSec('${x[0]}')">${x[1]}</button>`).join("")}</div></div>
+ <div class="grid kpis" id="sec-resumen">
  ${kpi("Usuarios registrados",num(d.usuarios_total),"+"+num(d.usuarios_hoy)+" en las últimas 24 h","users")}
  ${kpi("En la web ahora",num(v.en_linea??d.web_en_linea),num(v.en_linea_invitados)+" invitados · "+num(v.en_linea_registrados)+" con cuenta","globe","violet")}
  ${kpi("Viendo una peli (web)",num((v.viendo_ahora||[]).length),(v.viendo_ahora||[]).length?esc((v.viendo_ahora[0].title||"")+" · "+(v.viendo_ahora[0].email||"")):"nadie con el reproductor abierto","play","red")}
@@ -304,7 +306,9 @@ function vResumen(){const d=overview||{},v=visits||{},disp=d.dispositivos||{};
 function vVisitas(){const v=visits;if(!v)return `<div class="card empty">Cargando visitas…</div>`;
  const serie=v.serie_14d||[],max=Math.max(...serie.map(x=>x.visitas||0),1);
  const total=Math.max(v.visitas_total_eventos||0,0),legacy=v.visitas_total_legacy||0;
- return `<div class="grid kpis">
+ return `<div class="card" style="margin-bottom:16px"><h3>Membresías, en simple</h3><div class="hint">Aquí ves quién pagó, regalas membresías, creas códigos y revisas el dinero. El dinero lo calcula el servidor; aquí solo se muestra.</div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${[["sec-resumen","1 · Resumen"],["sec-miembros","2 · Miembros"],["sec-regalar","3 · Regalar"],["sec-codigos","4 · Códigos"],["sec-ingresos","5 · Ingresos"]].map(x=>`<button class="btn ghost small" onclick="goSec('${x[0]}')">${x[1]}</button>`).join("")}</div></div>
+ <div class="grid kpis" id="sec-resumen">
  ${kpi("En la web ahora",num(v.en_linea),num(v.en_linea_invitados)+" invitados · "+num(v.en_linea_registrados)+" con cuenta","globe","violet")}
  ${kpi("Visitas hoy",num(v.visitas_hoy),num(v.visitas_hoy_invitados)+" sin registrarse ni iniciar sesión","eye","blue")}
  ${kpi("Visitas 7 días",num(v.visitas_7d),num(v.personas_7d)+" personas distintas","chart")}
@@ -679,7 +683,9 @@ async function replyFeedback(id){const txt=$("#reply-"+id).value.trim();if(!txt)
  try{await rpc("admin_reply_feedback",{p_id:id,p_reply:txt,p_status:"leyendo"});toast("Respuesta enviada al usuario 💛");refreshAll()}catch(e){toast("No se pudo responder: "+(e.message||e))}}
 async function feedbackStatus(id,st){try{await rpc("admin_set_feedback_status",{p_id:id,p_status:st});toast("Queja marcada: "+st);refreshAll()}catch(e){toast("No se pudo cambiar el estado")}}
 function vErrores(){const d=overview||{};const errs=d.errores_recientes||[];
- return `<div class="grid kpis">${kpi("Errores 24 h",num(d.errores_24h),"Reportados por las apps con telemetría","alert")}
+ return `<div class="card" style="margin-bottom:16px"><h3>Membresías, en simple</h3><div class="hint">Aquí ves quién pagó, regalas membresías, creas códigos y revisas el dinero. El dinero lo calcula el servidor; aquí solo se muestra.</div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${[["sec-resumen","1 · Resumen"],["sec-miembros","2 · Miembros"],["sec-regalar","3 · Regalar"],["sec-codigos","4 · Códigos"],["sec-ingresos","5 · Ingresos"]].map(x=>`<button class="btn ghost small" onclick="goSec('${x[0]}')">${x[1]}</button>`).join("")}</div></div>
+ <div class="grid kpis" id="sec-resumen">${kpi("Errores 24 h",num(d.errores_24h),"Reportados por las apps con telemetría","alert")}
  ${kpi("Telemetría activada",num(d.consentimiento_on),num(d.consentimiento_off)+" la tienen apagada","eye","green")}</div>
  <div class="card" style="margin-top:16px"><h3>Errores recientes</h3><div class="hint">Lo último que falló en PC, Android o web</div>
  ${errs.length?errs.map(e=>`<div class="row"><span class="chip red">error</span><div class="grow"><div class="t">${esc(e.mensaje||"Error sin detalle")}</div>
@@ -811,7 +817,11 @@ async function setMembership(email,tier,active,days=35){try{await rpc("admin_set
 async function manualMembership(){const email=$("#memEmail").value.trim(),tier=$("#memTier").value,days=parseInt($("#memDays").value)||35;if(!email)return toast("Escribe el correo");await setMembership(email,tier,true,days)}
 
 async function reloadMembers(){memberships=await rpc("admin_memberships");lastViewHtml="";render()}
-async function createCode(){try{await rpc("admin_create_code",{p_code:$("#codeTxt").value,p_tier:$("#codeTier").value,p_days:parseInt($("#codeDays").value)||35,p_max_uses:parseInt($("#codeUses").value)||1});toast("Código creado 💛");reloadMembers()}catch(e){toast("No se pudo: "+(e.message||e))}}
+let lastCodes=[];
+async function createCodes(){try{const n=Math.min(500,Math.max(1,parseInt($("#codeCount").value)||1));const codes=await rpc("admin_create_codes_batch",{p_tier:$("#codeTier").value,p_days:parseInt($("#codeDays").value)||35,p_count:n,p_max_uses:parseInt($("#codeUses").value)||1});lastCodes=Array.isArray(codes)?codes:[];toast(lastCodes.length+" código(s) único(s) creado(s) 💛");await reloadMembers()}catch(e){toast("No se pudo: "+(e.message||e))}}
+async function copyText(t){try{await navigator.clipboard.writeText(t);toast("Copiado 💛")}catch(e){prompt("Copia esto:",t)}}
+function exportCodesCsv(){const rows=[["codigo","nivel","dias","usados","restantes","activo"],...(memberships.codes||[]).map(c=>[c.code,c.tier,c.days,c.uses,Math.max((c.max_uses||0)-(c.uses||0),0),c.active?"si":"no"])];const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));a.download="vrek-codigos.csv";a.click();URL.revokeObjectURL(a.href)}
+function goSec(id){document.getElementById(id)?.scrollIntoView({behavior:"smooth",block:"start"})}
 async function deleteCode(c){try{await rpc("admin_delete_code",{p_code:c});toast("Código desactivado");reloadMembers()}catch(e){toast(e.message||e)}}
 async function editCredit(email,cur){const n=prompt("Nombre en créditos de apoyo para "+email,cur||"");if(n===null)return;try{await rpc("admin_set_credit",{p_email:email,p_name:n});toast("Crédito guardado 💛");reloadMembers()}catch(e){toast(e.message||e)}}
 async function saveAdsterra(){try{await rpc("admin_save_adsterra",{p_data:{impresiones:parseInt($("#adImp").value)||0,clics:parseInt($("#adClicks").value)||0,ingreso:parseFloat($("#adRev").value)||0,actualizado:new Date().toISOString()}});toast("Stats Adsterra guardadas 💛");reloadMembers()}catch(e){toast(e.message||e)}}
@@ -823,25 +833,27 @@ function vMembresias(){if(!memberships)return '<div class="card empty">Cargando 
  const isTestEv=e=>e.is_test===true||/example\.|@example|prueba|test/i.test(String(e.email||""));
  const ev=evAll.filter(e=>!isTestEv(e));
  const ad=memberships.adsterra||{};const adOk=!!ad.actualizado;const adRev=adOk?(parseFloat(ad.ingreso)||0):0;
- const kofiTotal=ev.filter(e=>!/cancel|refund|chargeback/i.test(e.type||"")).reduce((a,e)=>a+(parseFloat(e.amount)||0),0);
+ const ing=memberships.ingresos||{};const kofiTotal=parseFloat(ing.kofi_total)||0;
  const vig=all.filter(m=>m.vigente);
  const cnt=t=>vig.filter(m=>m.tier===t).length;
  const ingreso=vig.reduce((a,m)=>a+(TIER[m.tier]?.[1]||0),0);
  const q=memberQ.toLowerCase();
  const rows=all.filter(m=>(memberFilter==="todos"||m.tier===memberFilter||(memberFilter==="vigentes"&&m.vigente)||(memberFilter==="vencidas"&&!m.vigente))&&(!q||JSON.stringify(m).toLowerCase().includes(q)));
- return `<div class="grid kpis">
+ return `<div class="card" style="margin-bottom:16px"><h3>Membresías, en simple</h3><div class="hint">Aquí ves quién pagó, regalas membresías, creas códigos y revisas el dinero. El dinero lo calcula el servidor; aquí solo se muestra.</div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${[["sec-resumen","1 · Resumen"],["sec-miembros","2 · Miembros"],["sec-regalar","3 · Regalar"],["sec-codigos","4 · Códigos"],["sec-ingresos","5 · Ingresos"]].map(x=>`<button class="btn ghost small" onclick="goSec('${x[0]}')">${x[1]}</button>`).join("")}</div></div>
+ <div class="grid kpis" id="sec-resumen">
  ${kpi("VREK+ vigentes",num(cnt("plus")),"US$1/mes cada uno","play","red")}
  ${kpi("VREK Fan vigentes",num(cnt("fan")),"US$3/mes cada uno","users","blue")}
  ${kpi("VREK Pro vigentes",num(cnt("pro")),"US$5/mes cada uno","rocket","amber")}
  ${kpi("Ingreso estimado", "US$"+ingreso.toLocaleString("es-DO"),"al mes si todos renuevan · antes de comisiones","chart","green")}
  </div>
- <div class="card" style="margin-top:16px"><h3>Regalar / activar / cambiar manualmente</h3><div class="hint">Solo tú, como admin. Úsalo si alguien pagó y no se activó, o para regalar una membresía.</div>
+ <div class="card" style="margin-top:16px" id="sec-regalar"><h3>Regalar una membresía</h3><div class="hint">Escribe el correo de la cuenta VREK, elige el nivel y los días. Se activa al instante, gratis. También sirve si alguien pagó y no se activó solo.</div>
  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
  <input id="memEmail" type="email" placeholder="correo de la cuenta VREK" style="flex:2;min-width:220px">
  <select id="memTier" style="flex:1;min-width:130px"><option value="plus">VREK+ · US$1</option><option value="fan">VREK Fan · US$3</option><option value="pro">VREK Pro · US$5</option></select>
  <input id="memDays" type="number" value="35" min="1" max="3660" title="Días" style="width:90px">
  <button class="btn" onclick="manualMembership()">Activar</button></div></div>
- <div class="card" style="margin-top:16px"><h3>Miembros (${num(rows.length)} de ${num(all.length)})</h3>
+ <div class="card" style="margin-top:16px" id="sec-miembros"><h3>Miembros (${num(rows.length)} de ${num(all.length)})</h3>
  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0">
  <input id="memberQ" placeholder="Buscar correo, nombre, transacción…" value="${esc(memberQ)}" oninput="memberQ=this.value;lastViewHtml='';render()" style="flex:2;min-width:220px">
  <select onchange="memberFilter=this.value;lastViewHtml='';render()" style="flex:1;min-width:150px">
@@ -855,8 +867,8 @@ function vMembresias(){if(!memberships)return '<div class="card empty">Cargando 
  </div>`}).join(""):'<div class="empty">Todavía no hay membresías registradas. Cuando alguien pague en Ko-fi, aparece aquí solo.</div>'}</div>
 
  <div class="grid cols2" style="margin-top:16px">
- <div class="card"><h3>Ingresos</h3><div class="hint">Ko-fi registrado por webhook + Adsterra manual (no hay API conectada)</div>
- <div class="row"><div class="grow"><div class="t">Ko-fi cobrado</div><div class="s">${num(ev.length)} eventos reales${evAll.length>ev.length?" · "+num(evAll.length-ev.length)+" de prueba excluidos":""}</div></div><span class="chip green">US$${kofiTotal.toFixed(2)}</span></div>
+ <div class="card" id="sec-ingresos"><h3>Ingresos</h3><div class="hint">Dinero calculado en el servidor desde los pagos reales de Ko-fi. Adsterra es manual porque no hay conexión automática.</div>
+ <div class="row"><div class="grow"><div class="t">Ko-fi cobrado</div><div class="s">${num(ing.eventos_reales??ev.length)} eventos reales${(ing.pruebas_excluidas||0)?" · "+num(ing.pruebas_excluidas)+" de prueba excluidos":""} · calculado en el servidor</div></div><span class="chip green">US$${kofiTotal.toFixed(2)}</span></div>
  <div class="row"><div class="grow"><div class="t">Anuncios Adsterra</div><div class="s">${adOk?num(ad.impresiones)+" impresiones · "+num(ad.clics)+" clics · manual · actualizado "+fmtD(ad.actualizado)+" ("+ago(ad.actualizado)+")":"Sin conectar: no hay API de Adsterra. Escribe los datos del panel abajo y guarda; hasta entonces no se muestra ningún cero."}</div></div>${adOk?`<span class="chip green">US$${adRev.toFixed(2)}</span>`:'<span class="chip">Sin conectar</span>'}</div>
  <div class="row"><div class="grow"><div class="t">Total real registrado</div><div class="s">Ko-fi real${adOk?" + Adsterra manual":" · Adsterra sin conectar, no suma"}</div></div><span class="chip red">US$${(kofiTotal+adRev).toFixed(2)}</span></div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
@@ -871,14 +883,16 @@ function vMembresias(){if(!memberships)return '<div class="card empty">Cargando 
  return al.length?al.slice(0,12).map(a=>`<div class="row"><div class="grow"><div class="t">${esc(a[0])}</div><div class="s">${esc(a[1])}</div></div></div>`).join(""):'<div class="empty">Sin avisos</div>'})()}
  <button class="btn ghost small" style="margin-top:12px" onclick="exportMembersCsv()">Exportar miembros CSV</button></div></div>
  <div class="grid cols2" style="margin-top:16px">
- <div class="card"><h3>Códigos de canje</h3><div class="hint">Regala días de membresía con un código</div>
- <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
- <input id="codeTxt" placeholder="CÓDIGO" style="flex:2;min-width:140px;text-transform:uppercase">
- <select id="codeTier"><option value="plus">VREK+</option><option value="fan">Fan</option><option value="pro">Pro</option></select>
- <input id="codeDays" type="number" value="35" title="Días" style="width:80px">
- <input id="codeUses" type="number" value="1" title="Usos" style="width:80px">
- <button class="btn small" onclick="createCode()">Crear</button></div>
- ${(memberships.codes||[]).length?memberships.codes.map(c=>`<div class="row"><div class="grow"><div class="t">${esc(c.code)} <span class="chip">${esc(TIER[c.tier]?.[0]||c.tier)}</span> ${c.active?'<span class="chip green">activo</span>':'<span class="chip">inactivo</span>'}</div><div class="s">${num(c.days)} días · usados ${num(c.uses)}/${num(c.max_uses)}</div></div>${c.active?`<button class="btn ghost small" onclick="deleteCode('${esc(c.code)}')">Desactivar</button>`:""}</div>`).join(""):'<div class="empty">Sin códigos todavía</div>'}</div>
+ <div class="card" id="sec-codigos"><h3>Códigos para regalar</h3><div class="hint">El servidor inventa códigos únicos, nunca se repiten. Elige cuántos quieres, el nivel y los días. La persona lo canjea en Configuración → VREK+ / Fan / Pro.</div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;align-items:end">
+ <label style="font-size:12px">¿Cuántos?<br><input id="codeCount" type="number" value="10" min="1" max="500" style="width:90px"></label>
+ <label style="font-size:12px">Nivel<br><select id="codeTier"><option value="plus">VREK+ · US$1</option><option value="fan">Fan · US$3</option><option value="pro">Pro · US$5</option></select></label>
+ <label style="font-size:12px">Días<br><input id="codeDays" type="number" value="35" min="1" style="width:80px"></label>
+ <label style="font-size:12px">Usos por código<br><input id="codeUses" type="number" value="1" min="1" style="width:100px"></label>
+ <button class="btn small" onclick="createCodes()">Generar códigos</button>
+ <button class="btn ghost small" onclick="exportCodesCsv()">Exportar códigos</button></div>
+ ${lastCodes.length?`<div class="hint">Recién creados:</div><textarea readonly rows="${Math.min(10,lastCodes.length)}" style="width:100%;margin:8px 0">${esc(lastCodes.join("\n"))}</textarea><button class="btn ghost small" onclick="copyText(lastCodes.join('\\n'))">Copiar los nuevos</button>`:""}
+ ${(memberships.codes||[]).length?memberships.codes.map(c=>{const rest=c.restantes??Math.max((c.max_uses||0)-(c.uses||0),0);return `<div class="row"><div class="grow"><div class="t">${esc(c.code)} <span class="chip">${esc(TIER[c.tier]?.[0]||c.tier)}</span> ${c.active&&rest>0?'<span class="chip green">sirve</span>':'<span class="chip">ya no sirve</span>'}</div><div class="s">${num(c.days)} días · usados ${num(c.uses)} · quedan ${num(rest)} de ${num(c.max_uses)}</div></div><button class="btn ghost small" onclick="copyText('${esc(c.code)}')">Copiar</button>${c.active?`<button class="btn ghost small" onclick="deleteCode('${esc(c.code)}')">Apagar</button>`:""}</div>`}).join(""):'<div class="empty">Sin códigos todavía. Genera los primeros arriba.</div>'}</div>
  <div class="card"><h3>Votos VREK Pro</h3><div class="hint">Qué función quieren después</div>
  ${(memberships.votes||[]).length?memberships.votes.map(v=>`<div class="row"><div class="grow"><div class="t">${esc(v.choice)}</div></div><span class="chip red">${num(v.votos)} votos</span></div>`).join(""):'<div class="empty">Sin votos todavía</div>'}
  ${(memberships.votes_detail||[]).slice(0,10).map(v=>`<div class="row"><div class="grow"><div class="s">${esc(v.email)} votó ${esc(v.choice)} · ${ago(v.updated_at)}</div></div></div>`).join("")}</div></div>
