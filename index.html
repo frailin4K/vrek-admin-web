@@ -136,6 +136,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font
 .mobilebar{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:80;background:rgba(20,20,27,.88);backdrop-filter:blur(20px);border:1px solid var(--line);border-radius:22px;padding:8px;justify-content:space-around;box-shadow:0 24px 60px rgba(0,0,0,.5)}
 .mobilebar button{color:var(--mut);padding:9px;border-radius:14px;position:relative}.mobilebar button.on{color:#fff;background:rgba(229,9,20,.2)}.mobilebar svg{width:22px;height:22px;display:block}
 .mobilebar .badge{position:absolute;top:2px;right:2px;min-width:17px;height:17px;font-size:10px}}
+.card input,.card select{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14.5px;outline:none}.card select option{background:#17171f}
 </style></head><body>
 <div id="login"><div class="login-card">
 <img src="/assets/logo.png" alt="VREK">
@@ -196,11 +197,12 @@ activity:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
 pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
 database:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>'};
 const ico=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]||""}</svg>`;
-const NAV=[["PRINCIPAL",[["resumen","grid","Resumen"],["visitas","eye","Visitas web"],["portada","image","Portada web"],["chats","chat","Chats"],["usuarios","users","Usuarios"]]],
+const NAV=[["PRINCIPAL",[["resumen","grid","Resumen"],["visitas","eye","Visitas web"],["portada","image","Portada web"],["chats","chat","Chats"],["usuarios","users","Usuarios"],["membresias","play","Membresías"]]],
 ["COMUNIDAD",[["masvistas","chart","Más vistas"],["quejas","flag","Quejas"],["errores","alert","Errores"]]],
 ["SISTEMA",[["beta","rocket","Beta"],["devs","code","Desarrolladores"],["mensajes","mail","Mensajes"],["servidores","server","Servidores"],["control","sliders","Control"]]]];
-const TITLES={resumen:["Resumen","Todo VREK de un vistazo, en vivo"],visitas:["Visitas web","Quién entra a vorek.lat, registrado o invitado"],chats:["Tickets y chats","Tickets de soporte y mensajes directos con tus usuarios"],usuarios:["Usuarios","Todas las cuentas y su actividad"],masvistas:["Más vistas","Lo que más se reproduce en cada plataforma"],quejas:["Quejas e ideas","Lo que te escriben tus usuarios"],errores:["Errores","Fallos recientes de las apps"],beta:["Beta","Aprueba y publica actualizaciones a estable"],devs:["Desarrolladores","Postulaciones y betas de la comunidad"],mensajes:["Mensajes","Avisos para los desarrolladores"],control:["Control","Versiones, descargas y enlaces del ecosistema"],portada:["Portada web","Elige qué peli o serie abre el Inicio de vorek.lat"],servidores:["Servidores","Salud en vivo de todo el ecosistema VREK"]};
+const TITLES={resumen:["Resumen","Todo VREK de un vistazo, en vivo"],visitas:["Visitas web","Quién entra a vorek.lat, registrado o invitado"],chats:["Tickets y chats","Tickets de soporte y mensajes directos con tus usuarios"],usuarios:["Usuarios","Todas las cuentas y su actividad"],masvistas:["Más vistas","Lo que más se reproduce en cada plataforma"],quejas:["Quejas e ideas","Lo que te escriben tus usuarios"],errores:["Errores","Fallos recientes de las apps"],beta:["Beta","Aprueba y publica actualizaciones a estable"],devs:["Desarrolladores","Postulaciones y betas de la comunidad"],mensajes:["Mensajes","Avisos para los desarrolladores"],control:["Control","Versiones, descargas y enlaces del ecosistema"],portada:["Portada web","Elige qué peli o serie abre el Inicio de vorek.lat"],servidores:["Servidores","Salud en vivo de todo el ecosistema VREK"],membresias:["Membresías","VREK+, Fan y Pro: quién paga, nivel, expiración y eventos Ko-fi"]};
 let me=null,overview=null,visits=null,users=[],chats=[],betaData=null,tab="resumen",chatSel=null,chatMsgs=[],chatDraft="",chatMsgsSig="",lastOk=null,userQ="",chatKindFilter="tickets",tickets=[],ticketStatusFilter="todos",ticketQ="",userPlatform="todos",lastViewHtml="",lastNavHtml="";
+let memberships=null,memberQ="",memberFilter="todos";
 let heroPinned=undefined,heroCandidates=[],heroQ="",heroBusy=false,heroSearched=false,health=null,healthDb=null,healthAt=0,healthBusy=false;
 const PLAT_LABEL={pc:"PC",movil:"Android",web:"Web"};
 const TYPE_LABEL={movie:"Película",tv:"Serie",anime:"Anime",novel:"Novela",wwe:"WWE"};
@@ -219,7 +221,7 @@ function renderNav(){const b=badges();
  `<button class="${tab===id?"on":""}" onclick="go('${id}')" aria-label="${id}">${ico(ic,22)}${b[id]?`<span class="badge">${b[id]}</span>`:""}</button>`).join("");}
 function go(id){tab=id;lastViewHtml="";$("#pageTitle").textContent=TITLES[id][0];$("#pageSub").textContent=TITLES[id][1];renderNav();render();window.scrollTo({top:0});
  if(id==="portada"&&!heroCandidates.length&&!heroBusy)loadHeroCandidates("");
- if(id==="servidores"&&Date.now()-healthAt>45000)runHealth()}
+ if(id==="servidores"&&Date.now()-healthAt>45000)runHealth();if(id==="membresias")refreshAll(true)}
 async function freshSession(){const{data}=await sb.auth.getSession();const s=data?.session;
  if(!s)return null;
  if(s.expires_at&&s.expires_at*1000<Date.now()+120000){
@@ -248,6 +250,7 @@ async function refreshAll(manual){if(refreshing&&!manual)return;refreshing=true;
  overview=ov;visits=vi;if(us!=null){users=Array.isArray(us)?us:(us?.usuarios||[]);lastUsersAt=Date.now()}chats=Array.isArray(ch)?ch:(ch?.chats||[]);tickets=Array.isArray(tk)?tk:[];
  if(manual||tab==="portada"||Date.now()-lastHeroAt>300000){lastHeroAt=Date.now();rpc("web_home_hero").then(h=>{heroPinned=h||null;if(tab==="portada")render()}).catch(()=>{})}
  if(manual||tab==="servidores"||Date.now()-lastHealthAt>300000){lastHealthAt=Date.now();rpc("admin_server_health").then(h=>{healthDb=h;if(tab==="servidores"||tab==="resumen")render()}).catch(()=>{})}
+ if(manual||tab==="membresias")rpc("admin_memberships").then(m=>{memberships=m;if(tab==="membresias")render()}).catch(e=>{if(tab==="membresias")toast("Membresías: "+(e.message||e))});
  if(tab==="servidores"&&Date.now()-healthAt>45000)runHealth();
  if(manual||tab==="beta"||tab==="desarrolladores"||Date.now()-lastBetaAt>300000){lastBetaAt=Date.now();fetchBeta().then(()=>{renderNav();render()}).catch(()=>{})}lastOk=new Date();setLive(true);renderNav();render();
  if(manual)toast("Datos actualizados 💛");
@@ -802,8 +805,45 @@ function vControl(){const rels=betaData?.releases||[];
  </div></div>
  <div class="card" style="margin-top:16px"><h3>Este panel</h3><div class="hint">admin.vorek.lat · mismo cerebro que VREK Admin de escritorio</div>
  <p style="color:var(--mut);line-height:1.65;font-size:14px">Todo lo que hace la app Admin está aquí: resumen en vivo, visitas con invitados, chats de soporte y directos, usuarios, más vistas, quejas con respuesta, errores, aprobación de betas a estable con nombre/descripción/obligatoria, desarrolladores, mensajes y control de versiones. Los datos vienen de las mismas funciones protegidas del servidor: solo tu cuenta de propietario puede leerlos o cambiarlos, aunque alguien conozca esta dirección.</p></div>`}
+
+const TIER={plus:["VREK+",1,"red"],fan:["VREK Fan",3,"blue"],pro:["VREK Pro",5,"amber"]};
+async function setMembership(email,tier,active,days=35){try{await rpc("admin_set_membership",{p_email:email,p_tier:tier,p_active:active,p_days:days});toast(active?"Membresía activada 💛":"Membresía quitada");memberships=await rpc("admin_memberships");lastViewHtml="";render()}catch(e){toast("No se pudo: "+(e.message||e))}}
+async function manualMembership(){const email=$("#memEmail").value.trim(),tier=$("#memTier").value,days=parseInt($("#memDays").value)||35;if(!email)return toast("Escribe el correo");await setMembership(email,tier,true,days)}
+function vMembresias(){if(!memberships)return '<div class="card empty">Cargando membresías…</div>';
+ const all=memberships.members||[],ev=memberships.events||[];
+ const vig=all.filter(m=>m.vigente);
+ const cnt=t=>vig.filter(m=>m.tier===t).length;
+ const ingreso=vig.reduce((a,m)=>a+(TIER[m.tier]?.[1]||0),0);
+ const q=memberQ.toLowerCase();
+ const rows=all.filter(m=>(memberFilter==="todos"||m.tier===memberFilter||(memberFilter==="vigentes"&&m.vigente)||(memberFilter==="vencidas"&&!m.vigente))&&(!q||JSON.stringify(m).toLowerCase().includes(q)));
+ return `<div class="grid kpis">
+ ${kpi("VREK+ vigentes",num(cnt("plus")),"US$1/mes cada uno","play","red")}
+ ${kpi("VREK Fan vigentes",num(cnt("fan")),"US$3/mes cada uno","users","blue")}
+ ${kpi("VREK Pro vigentes",num(cnt("pro")),"US$5/mes cada uno","rocket","amber")}
+ ${kpi("Ingreso estimado", "US$"+ingreso.toLocaleString("es-DO"),"al mes si todos renuevan · antes de comisiones","chart","green")}
+ </div>
+ <div class="card" style="margin-top:16px"><h3>Activar o cambiar manualmente</h3><div class="hint">Solo tú, como admin. Úsalo si alguien pagó y no se activó, o para regalar una membresía.</div>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+ <input id="memEmail" type="email" placeholder="correo de la cuenta VREK" style="flex:2;min-width:220px">
+ <select id="memTier" style="flex:1;min-width:130px"><option value="plus">VREK+ · US$1</option><option value="fan">VREK Fan · US$3</option><option value="pro">VREK Pro · US$5</option></select>
+ <input id="memDays" type="number" value="35" min="1" max="3660" title="Días" style="width:90px">
+ <button class="btn" onclick="manualMembership()">Activar</button></div></div>
+ <div class="card" style="margin-top:16px"><h3>Miembros (${num(rows.length)} de ${num(all.length)})</h3>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0">
+ <input id="memberQ" placeholder="Buscar correo, nombre, transacción…" value="${esc(memberQ)}" oninput="memberQ=this.value;lastViewHtml='';render()" style="flex:2;min-width:220px">
+ <select onchange="memberFilter=this.value;lastViewHtml='';render()" style="flex:1;min-width:150px">
+ ${[["todos","Todos"],["vigentes","Vigentes"],["vencidas","Vencidas/inactivas"],["plus","VREK+"],["fan","Fan"],["pro","Pro"]].map(([v,l])=>`<option value="${v}" ${memberFilter===v?"selected":""}>${l}</option>`).join("")}</select></div>
+ ${rows.length?rows.map(m=>{const t=TIER[m.tier]||[m.tier,0,""];return `<div class="row">${avatarHtml(m.email)}<div class="grow">
+ <div class="t">${esc(m.display_name||m.email)} <span class="chip ${t[2]}">${esc(t[0])}</span> <span class="chip ${m.vigente?"green":""}">${m.vigente?"vigente":"vencida/inactiva"}</span>${m.claimed?' <span class="chip violet">reclamada</span>':""}</div>
+ <div class="s">${esc(m.email)}${m.payer_email&&m.payer_email!==m.email?" · pagó: "+esc(m.payer_email):""} · origen: ${esc(m.source||"ko-fi")} · expira ${fmtD(m.expires_at)} · actualizado ${ago(m.updated_at)}${m.kofi_transaction_id?" · tx "+esc(m.kofi_transaction_id):""}</div></div>
+ <select onchange="if(this.value)setMembership('${esc(m.email)}',this.value,true)" title="Cambiar nivel"><option value="">Nivel…</option><option value="plus">VREK+</option><option value="fan">Fan</option><option value="pro">Pro</option></select>
+ ${m.vigente?`<button class="btn ghost small" onclick="if(confirm('¿Quitar la membresía de ${esc(m.email)}?'))setMembership('${esc(m.email)}','${esc(m.tier||"plus")}',false)">Quitar</button>`:`<button class="btn small" onclick="setMembership('${esc(m.email)}','${esc(m.tier||"plus")}',true)">Reactivar</button>`}
+ </div>`}).join(""):'<div class="empty">Todavía no hay membresías registradas. Cuando alguien pague en Ko-fi, aparece aquí solo.</div>'}</div>
+ <div class="card" style="margin-top:16px"><h3>Eventos Ko-fi</h3><div class="hint">Últimos ${num(ev.length)} avisos recibidos de Ko-fi (pagos, renovaciones, cancelaciones)</div>
+ ${ev.length?ev.map(e=>`<div class="row"><div class="grow"><div class="t">${esc(e.type||"evento")} ${e.tier?`<span class="chip">${esc(TIER[e.tier]?.[0]||e.tier)}</span>`:""} ${e.amount?`<span class="chip green">US$${esc(e.amount)}</span>`:""}</div>
+ <div class="s">${esc(e.email||"")} · ${fmtD(e.processed_at)}${e.transaction_id?" · tx "+esc(e.transaction_id):""}</div></div></div>`).join(""):'<div class="empty">Sin eventos todavía</div>'}</div>`}
 function render(){const v=$("#view");if(!overview){if(lastViewHtml!=="loading"){lastViewHtml="loading";v.innerHTML='<div class="card empty">Cargando tu panel…</div>'}return}
- const html={resumen:vResumen,visitas:vVisitas,portada:vPortada,chats:vChats,usuarios:vUsuarios,masvistas:vMasVistas,quejas:vQuejas,errores:vErrores,beta:vBeta,devs:vDevs,mensajes:vMensajes,servidores:vServidores,control:vControl}[tab]();
+ const html={resumen:vResumen,visitas:vVisitas,portada:vPortada,chats:vChats,usuarios:vUsuarios,masvistas:vMasVistas,quejas:vQuejas,errores:vErrores,beta:vBeta,devs:vDevs,mensajes:vMensajes,servidores:vServidores,control:vControl,membresias:vMembresias}[tab]();
  if(html===lastViewHtml)return;
  const ae=document.activeElement;
  const focusKey=ae&&v.contains(ae)?(ae.id||ae.className||ae.tagName):null;
