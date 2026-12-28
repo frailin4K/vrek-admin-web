@@ -230,13 +230,14 @@ async function rpc(name,args={}){
   if(s){const retry=await call();data=retry.data;error=retry.error}
   if(error&&!s)throw new Error("tu sesión venció: cierra sesión y vuelve a entrar al panel")}
  if(error)throw error;return data}
+let lastBetaAt=0;
 async function refreshAll(manual){try{
  const[ov,vi,us,ch]=await Promise.all([rpc("admin_overview"),rpc("admin_web_visits").catch(()=>null),rpc("admin_users_list").catch(()=>[]),rpc("admin_chats").catch(()=>[])]);
  overview=ov;visits=vi;users=Array.isArray(us)?us:(us?.usuarios||[]);chats=Array.isArray(ch)?ch:(ch?.chats||[]);
  rpc("web_home_hero").then(h=>{heroPinned=h||null;if(tab==="portada")render()}).catch(()=>{});
  rpc("admin_server_health").then(h=>{healthDb=h;if(tab==="servidores"||tab==="resumen")render()}).catch(()=>{});
  if(tab==="servidores"&&Date.now()-healthAt>45000)runHealth();
- fetchBeta().then(()=>{renderNav();render()}).catch(()=>{});lastOk=new Date();setLive(true);renderNav();render();
+ if(manual||tab==="beta"||tab==="desarrolladores"||Date.now()-lastBetaAt>300000){lastBetaAt=Date.now();fetchBeta().then(()=>{renderNav();render()}).catch(()=>{})}lastOk=new Date();setLive(true);renderNav();render();
  if(manual)toast("Datos actualizados 💛");
 }catch(e){setLive(false);if(manual)toast("No se pudo actualizar: "+(e.message||e))}}
 async function fetchBeta(){try{const get=async p=>{const{data}=await sb.from(p.split("?")[0]).select("*");return data||[]};
