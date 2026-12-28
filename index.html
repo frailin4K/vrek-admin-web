@@ -80,7 +80,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font
 .chatpane{display:flex;flex-direction:column;padding:0;overflow:hidden}
 .chathead{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .msgs{flex:1;overflow-y:auto;scrollbar-gutter:stable;overscroll-behavior:contain;padding:20px;display:flex;flex-direction:column;gap:8px;background:radial-gradient(600px 300px at 50% -10%,rgba(229,9,20,.06),transparent)}
-.bub{max-width:min(620px,82%);padding:11px 15px;border-radius:18px;font-size:14.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.bub strong{font-weight:900}.bub ol,.bub ul{margin:5px 0 5px 19px;padding:0}.bub li{margin:3px 0}.bub{max-width:min(620px,82%);padding:11px 15px;border-radius:18px;font-size:14.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
 .bub.me{align-self:flex-end;background:linear-gradient(135deg,var(--red2),var(--red));border-bottom-right-radius:6px;color:#fff}
 .bub.them{align-self:flex-start;background:var(--card2);border:1px solid var(--line);border-bottom-left-radius:6px}
 .bub.ai{align-self:flex-start;background:rgba(124,92,255,.16);border:1px solid rgba(124,92,255,.35);border-bottom-left-radius:6px}
@@ -516,10 +516,26 @@ function vChats(){let list=chats.filter(c=>chatKindFilter==="todos"||(c.kind||"s
  ${[["todos","Todos"],["support","Soporte"],["direct","Directo con VOREK"]].map(([k,l])=>`<button class="tab ${chatKindFilter===k?"on":""}" onclick="chatKindFilter='${k}';render()">${l}</button>`).join("")}</div>
  <div class="chatwrap"><div class="card chatlist">${list.length?list.map(chatRow).join(""):'<div class="empty">Sin conversaciones todavía</div>'}</div>
  <div class="card chatpane" id="chatPane">${chatSel?chatPaneHtml():'<div class="empty" style="margin:auto">Elige una conversación para leerla y responder 💬</div>'}</div></div>`}
+
+function mdFormat(t){const inline=s=>esc(s).replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/(^|[^*])\*([^*\n]+)\*/g,"$1<em>$2</em>");
+ let h="",list=null;const close=()=>{if(list){h+="</"+list+">";list=null}};
+ for(const raw of String(t??"").split(/\n/)){const line=raw.trim();
+  const num=line.match(/^\d+[.)]\s+(.*)/),bul=line.match(/^[-•]\s+(.*)/);
+  if(num||bul){const kind=num?"ol":"ul";if(list!==kind){close();h+="<"+kind+">";list=kind}h+="<li>"+inline((num||bul)[1])+"</li>";continue}
+  close();if(!line){if(h&&!h.endsWith("<br><br>"))h+="<br>";continue}
+  if(h&&!h.endsWith("<br>")&&!h.endsWith("</ol>")&&!h.endsWith("</ul>"))h+="<br>";h+=inline(line)}
+ close();return h.replace(/(<br>)+$/,"")}
+
+
+function admActionsHtml(a){if(!a)return"";const b=Array.isArray(a.buttons)?a.buttons:[],o=a.options;let h="";
+ if(o?.options?.length)h+=`<div style="margin-top:8px"><b>${esc(o.question||"Opciones")}</b><div>${o.options.map(x=>`<span class="chip">${esc(x)}</span>`).join(" ")}</div></div>`;
+ if(b.length)h+=`<div style="margin-top:8px;display:flex;flex-direction:column;gap:5px">${b.map(x=>`<span class="chip">${esc(x.label||x.id)}</span>`).join("")}</div>`;
+ return h}
+
 function msgsHtml(c){return chatMsgs.length?chatMsgs.map(m=>{const sender=m.sender||m.remitente||"user";
    const cls=sender==="admin"||sender==="vorek"?"me":sender==="ai"||sender==="asistente"?"ai":"them";
    const who=cls==="me"?"Tú · VOREK":cls==="ai"?"IA de soporte":esc((c||chatSel||{}).email||"Usuario");
-   return `<div class="bub ${cls}">${m.image_url?`<img src="${esc(m.image_url)}" alt="">`:""}${esc(m.content||m.mensaje||"")}<div class="meta">${who} · ${fmtD(m.created_at)}</div></div>`}).join("")
+   return `<div class="bub ${cls}">${m.image_url?`<img src="${esc(m.image_url)}" alt="">`:""}${mdFormat(m.content||m.mensaje||"")}${admActionsHtml(m.actions)}<div class="meta">${who} · ${fmtD(m.created_at)}</div></div>`}).join("")
    :'<div class="empty">Sin mensajes todavía. Escríbele el primer mensaje abajo 👇</div>'}
 function chatPaneHtml(){const c=chats.find(x=>x.user_id===chatSel.user&&(x.kind||"support")===chatSel.kind)||chatSel;
  return `<div class="chathead">${avatarHtml(c.email,c.foto||c.avatar_url,44)}
