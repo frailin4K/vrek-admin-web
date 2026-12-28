@@ -764,7 +764,13 @@ function render(){const v=$("#view");if(!overview){if(lastViewHtml!=="loading"){
   if(el){if(focusVal!=null&&el.value!==focusVal)el.value=focusVal;el.focus();
    if(selStart!=null&&el.setSelectionRange)try{el.setSelectionRange(selStart,selStart)}catch(e){}}}}
 async function signOut(){await sb.auth.signOut();location.reload()}
+const RECOVERY=/type=recovery/.test(location.hash);
+if(RECOVERY){document.querySelector("#login p").innerHTML="Pon tu contraseña nueva para frailin@vorek.lat.";$("#email").closest(".field").style.display="none";$("#email").required=false;$("#pass").autocomplete="new-password";$("#loginBtn").textContent="Guardar contraseña"}
 $("#loginForm").addEventListener("submit",async e=>{e.preventDefault();
+ if(RECOVERY){const btn=$("#loginBtn"),err=$("#loginErr");btn.disabled=true;btn.textContent="Guardando…";
+  const{data,error}=await sb.auth.updateUser({password:$("#pass").value});
+  if(error){err.textContent="No se pudo guardar: "+error.message;err.style.display="block";btn.disabled=false;btn.textContent="Guardar contraseña";return}
+  history.replaceState(null,"",location.pathname);await enter(data.user);return}
  const btn=$("#loginBtn"),err=$("#loginErr");btn.disabled=true;btn.textContent="Entrando…";err.style.display="none";
  const{data,error}=await sb.auth.signInWithPassword({email:$("#email").value.trim(),password:$("#pass").value});
  if(error){err.textContent="No se pudo entrar: correo o contraseña incorrectos.";err.style.display="block";btn.disabled=false;btn.textContent="Entrar al panel";return}
@@ -786,6 +792,6 @@ async function enter(user){me=user;
  setInterval(()=>{if(!document.hidden)refreshAll()},60000);
  setInterval(pollChat,20000)}
 (async()=>{const{data}=await Promise.race([sb.auth.getSession(),new Promise(r=>setTimeout(()=>r({data:{session:null}}),8000))]).catch(()=>({data:{session:null}}));
- if(data.session?.user)await enter(data.session.user)})();
+ if(data.session?.user&&!RECOVERY)await enter(data.session.user)})();
 </script>
 </body></html>
