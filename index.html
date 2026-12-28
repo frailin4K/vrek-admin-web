@@ -778,7 +778,7 @@ $("#loginForm").addEventListener("submit",async e=>{e.preventDefault();
 async function enter(user){me=user;
  try{overview=await rpc("admin_overview")}catch(e){
   const err=$("#loginErr");
-  if(e.code==="42501"||e.code==="PGRST301"||/permission denied|sin permiso|jwt/i.test(e.message||"")){
+  if(e.code==="42501"||e.code==="PGRST301"||/permission denied|sin permiso|no autorizado|jwt/i.test(e.message||"")){
    await sb.auth.signOut().catch(()=>{});
    err.textContent="Esta cuenta no es la del propietario. Solo Frailin puede entrar a este panel.";
   }else{
