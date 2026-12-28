@@ -1,5 +1,13 @@
 <!doctype html>
 <html lang="es"><head>
+<meta name="vrek-build" content="2026.12.28-0445"><meta http-equiv="Cache-Control" content="no-store">
+<script>/* Versión discreta. Sin comprobador ni recarga automática: se actualiza solo cuando el usuario recarga. */
+(()=>{const B="2026.12.28-0445";window.__vrekBuild=B;
+try{const u=new URL(location.href);const v=u.searchParams.get("v");if(v&&/^20\d\d\.\d\d\.\d\d-\d{4}$/.test(v)){u.searchParams.delete("v");history.replaceState(history.state,"",u.pathname+(u.search?u.search:"")+u.hash);}}catch(e){}
+const show=()=>{if(!document.body||document.getElementById("vrek-build-tag"))return;const d=document.createElement("div");d.id="vrek-build-tag";d.textContent="v"+B;d.style.cssText="position:fixed;left:8px;bottom:6px;z-index:9999;font:600 10px system-ui;color:rgba(150,150,160,.55);pointer-events:none";document.body.appendChild(d);};
+document.addEventListener("DOMContentLoaded",show);setTimeout(show,1500);})();
+</script>
+
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VREK Admin — admin.vorek.lat</title>
 <meta name="robots" content="noindex,nofollow">
@@ -7,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#070709;--panel:#101014;--card:#15151b;--card2:#1b1b23;--line:rgba(255,255,255,.08);--txt:#f5f5f7;--mut:#a7a7b3;--faint:#6f6f7c;--red:#e50914;--red2:#ff2e3e;--violet:#7c5cff;--green:#2fd67a;--amber:#ffb020;--blue:#3ea6ff;--r:20px}
-*{box-sizing:border-box;margin:0}html{scrollbar-color:#333 transparent}body{font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden}
+*{box-sizing:border-box;margin:0}html{scrollbar-color:#333 transparent;scrollbar-gutter:stable}body{font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden}
 body:before{content:"";position:fixed;inset:0;background:radial-gradient(900px 520px at 85% -10%,rgba(229,9,20,.20),transparent 60%),radial-gradient(800px 600px at -10% 110%,rgba(124,92,255,.16),transparent 60%),radial-gradient(600px 400px at 50% 120%,rgba(62,166,255,.07),transparent 60%);pointer-events:none;z-index:0}
 button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
 ::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:#2c2c36;border-radius:99px;border:2px solid var(--bg)}
@@ -48,7 +56,7 @@ main{padding:26px 30px 60px;max-width:1460px;width:100%;margin:0 auto;min-width:
 .avatar{width:38px;height:38px;border-radius:99px;background:linear-gradient(135deg,var(--red),var(--violet));display:grid;place-items:center;font-weight:900;font-size:15px;flex:none;overflow:hidden}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .grid{display:grid;gap:16px}.kpis{grid-template-columns:repeat(auto-fit,minmax(205px,1fr))}
-.card{background:linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:var(--r);padding:20px;backdrop-filter:blur(14px);animation:up .45s cubic-bezier(.2,.8,.2,1)}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:var(--r);padding:20px;backdrop-filter:blur(14px)}
 .card h3{font-size:15px;font-weight:900;margin-bottom:4px}.card .hint{color:var(--faint);font-size:12.5px;margin-bottom:14px}
 .kpi .label{font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);display:flex;align-items:center;gap:8px}
 .kpi .num{font-size:38px;font-weight:900;letter-spacing:-.03em;margin:8px 0 2px}.kpi .delta{font-size:13px;color:var(--mut);font-weight:600}
@@ -74,13 +82,13 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font
 .switch i{position:absolute;inset:0;background:#2a2a34;border-radius:99px;transition:.2s}.switch i:after{content:"";position:absolute;width:21px;height:21px;border-radius:99px;background:#fff;top:3px;left:3px;transition:.2s}
 .switch input:checked+i{background:var(--red)}.switch input:checked+i:after{left:24px}
 /* CHAT */
-.chatwrap{display:grid;grid-template-columns:350px 1fr;gap:16px;height:calc(100vh - 150px);min-height:520px}
-.chatlist{overflow-y:auto;padding:10px}.chatitem{display:flex;gap:12px;width:100%;text-align:left;padding:13px;border-radius:16px;transition:.15s;align-items:center}
+.chatwrap{display:grid;grid-template-columns:350px 1fr;gap:16px;height:calc(100dvh - 190px);min-height:460px}
+.chatlist{overflow-y:auto;padding:10px;scrollbar-gutter:stable}.chatitem{display:flex;gap:12px;width:100%;text-align:left;padding:13px;border-radius:16px;transition:.15s;align-items:center}
 .chatitem:hover{background:var(--card2)}.chatitem.on{background:rgba(229,9,20,.13);border:1px solid rgba(229,9,20,.3)}
 .chatpane{display:flex;flex-direction:column;padding:0;overflow:hidden}
 .chathead{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.msgs{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:8px;background:radial-gradient(600px 300px at 50% -10%,rgba(229,9,20,.06),transparent)}
-.bub{max-width:min(620px,82%);padding:11px 15px;border-radius:18px;font-size:14.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word;animation:up .3s}
+.msgs{flex:1;overflow-y:auto;scrollbar-gutter:stable;overscroll-behavior:contain;padding:20px;display:flex;flex-direction:column;gap:8px;background:radial-gradient(600px 300px at 50% -10%,rgba(229,9,20,.06),transparent)}
+.bub strong{font-weight:900}.bub ol,.bub ul{margin:5px 0 5px 19px;padding:0}.bub li{margin:3px 0}.bub{max-width:min(620px,82%);padding:11px 15px;border-radius:18px;font-size:14.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
 .bub.me{align-self:flex-end;background:linear-gradient(135deg,var(--red2),var(--red));border-bottom-right-radius:6px;color:#fff}
 .bub.them{align-self:flex-start;background:var(--card2);border:1px solid var(--line);border-bottom-left-radius:6px}
 .bub.ai{align-self:flex-start;background:rgba(124,92,255,.16);border:1px solid rgba(124,92,255,.35);border-bottom-left-radius:6px}
@@ -96,6 +104,34 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font
 .modal.open{display:grid}.modal .box{width:min(560px,100%);background:#14141a;border:1px solid var(--line);border-radius:24px;padding:28px;animation:up .35s;max-height:90vh;overflow-y:auto}
 .progress{height:9px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin:14px 0}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--red2));transition:width .4s}
 .mobilebar{display:none}
+/* PORTADA / MAPA / SERVIDORES */
+.hero-preview{position:relative;border-radius:18px;overflow:hidden;min-height:300px;background:#111;border:1px solid var(--line)}
+.hero-preview img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero-preview:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,5,8,.92),rgba(5,5,8,.45) 55%,transparent),linear-gradient(0deg,rgba(5,5,8,.85),transparent 55%)}
+.hero-preview .copy{position:relative;z-index:2;padding:34px;max-width:620px;display:flex;flex-direction:column;gap:12px;justify-content:flex-end;min-height:300px}
+.hero-preview h3{font-size:34px;font-weight:900;letter-spacing:-.02em;line-height:1.05}
+.hero-preview p{color:#d6d6de;font-size:14px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pickgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.pickcard{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-align:left;padding:0;transition:.16s;color:var(--txt)}
+.pickcard:hover{transform:translateY(-2px);border-color:rgba(229,9,20,.45)}
+.pickcard .thumb{aspect-ratio:16/9;background:#1a1a21;position:relative}
+.pickcard .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.pickcard .meta{padding:12px 14px}.pickcard .meta b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pickcard .meta span{color:var(--faint);font-size:12.5px}
+.pickcard.on{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
+.mapwrap{background:radial-gradient(700px 340px at 30% 0%,rgba(124,92,255,.14),transparent 60%),linear-gradient(160deg,#0d1018,#0a0a10);border:1px solid var(--line);border-radius:18px;padding:10px}
+.mapwrap svg{width:100%;height:auto;display:block}
+.land{fill:rgba(255,255,255,.10);stroke:rgba(255,255,255,.20);stroke-width:1}
+.mappt{fill:rgba(255,46,62,.85);stroke:#fff;stroke-width:1.2}
+.mapnow{fill:rgba(47,214,122,.95);stroke:#fff;stroke-width:1.4}
+@keyframes pulse{0%{opacity:.9}50%{opacity:.35}100%{opacity:.9}}
+.mapnow{animation:pulse 1.8s ease-in-out infinite}
+.svc{display:flex;gap:14px;align-items:flex-start}
+.svc .st{width:12px;height:12px;border-radius:99px;margin-top:5px;flex:none}
+.svc .st.ok{background:var(--green);box-shadow:0 0 0 4px rgba(47,214,122,.16)}
+.svc .st.warn{background:var(--amber);box-shadow:0 0 0 4px rgba(255,176,32,.16)}
+.svc .st.bad{background:var(--red2);box-shadow:0 0 0 4px rgba(229,9,20,.18)}
+.svc .st.wait{background:#55555f}
 @media(max-width:900px){.shell{grid-template-columns:1fr}aside{display:none}main{padding:20px 16px 96px}.chatwrap{grid-template-columns:1fr;height:auto}.chatlist{max-height:300px}.chatpane{height:70vh}
 .mobilebar{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:80;background:rgba(20,20,27,.88);backdrop-filter:blur(20px);border:1px solid var(--line);border-radius:22px;padding:8px;justify-content:space-around;box-shadow:0 24px 60px rgba(0,0,0,.5)}
 .mobilebar button{color:var(--mut);padding:9px;border-radius:14px;position:relative}.mobilebar button.on{color:#fff;background:rgba(229,9,20,.2)}.mobilebar svg{width:22px;height:22px;display:block}
@@ -153,30 +189,69 @@ sliders:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/><path d="M1
 play:'<circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/>',
 globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
 phone:'<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M12 18h.01"/>',
-monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>'};
+monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+image:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+server:'<rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M6 6h.01M6 18h.01"/>',
+activity:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+database:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>'};
 const ico=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]||""}</svg>`;
-const NAV=[["PRINCIPAL",[["resumen","grid","Resumen"],["visitas","eye","Visitas web"],["chats","chat","Chats"],["usuarios","users","Usuarios"]]],
+const NAV=[["PRINCIPAL",[["resumen","grid","Resumen"],["visitas","eye","Visitas web"],["portada","image","Portada web"],["chats","chat","Chats"],["usuarios","users","Usuarios"]]],
 ["COMUNIDAD",[["masvistas","chart","Más vistas"],["quejas","flag","Quejas"],["errores","alert","Errores"]]],
-["SISTEMA",[["beta","rocket","Beta"],["devs","code","Desarrolladores"],["mensajes","mail","Mensajes"],["control","sliders","Control"]]]];
-const TITLES={resumen:["Resumen","Todo VREK de un vistazo, en vivo"],visitas:["Visitas web","Quién entra a vorek.lat, registrado o invitado"],chats:["Chats","Soporte y mensajes directos con tus usuarios"],usuarios:["Usuarios","Todas las cuentas y su actividad"],masvistas:["Más vistas","Lo que más se reproduce en cada plataforma"],quejas:["Quejas e ideas","Lo que te escriben tus usuarios"],errores:["Errores","Fallos recientes de las apps"],beta:["Beta","Aprueba y publica actualizaciones a estable"],devs:["Desarrolladores","Postulaciones y betas de la comunidad"],mensajes:["Mensajes","Avisos para los desarrolladores"],control:["Control","Versiones, descargas y enlaces del ecosistema"]};
-let me=null,overview=null,visits=null,users=[],chats=[],betaData=null,tab="resumen",chatSel=null,chatMsgs=[],lastOk=null,userQ="",chatKindFilter="todos";
+["SISTEMA",[["beta","rocket","Beta"],["devs","code","Desarrolladores"],["mensajes","mail","Mensajes"],["servidores","server","Servidores"],["control","sliders","Control"]]]];
+const TITLES={resumen:["Resumen","Todo VREK de un vistazo, en vivo"],visitas:["Visitas web","Quién entra a vorek.lat, registrado o invitado"],chats:["Tickets y chats","Tickets de soporte y mensajes directos con tus usuarios"],usuarios:["Usuarios","Todas las cuentas y su actividad"],masvistas:["Más vistas","Lo que más se reproduce en cada plataforma"],quejas:["Quejas e ideas","Lo que te escriben tus usuarios"],errores:["Errores","Fallos recientes de las apps"],beta:["Beta","Aprueba y publica actualizaciones a estable"],devs:["Desarrolladores","Postulaciones y betas de la comunidad"],mensajes:["Mensajes","Avisos para los desarrolladores"],control:["Control","Versiones, descargas y enlaces del ecosistema"],portada:["Portada web","Elige qué peli o serie abre el Inicio de vorek.lat"],servidores:["Servidores","Salud en vivo de todo el ecosistema VREK"]};
+let me=null,overview=null,visits=null,users=[],chats=[],betaData=null,tab="resumen",chatSel=null,chatMsgs=[],chatDraft="",chatMsgsSig="",lastOk=null,userQ="",chatKindFilter="tickets",tickets=[],ticketStatusFilter="todos",ticketQ="",userPlatform="todos",lastViewHtml="",lastNavHtml="";
+let heroPinned=undefined,heroCandidates=[],heroQ="",heroBusy=false,heroSearched=false,health=null,healthDb=null,healthAt=0,healthBusy=false;
+const PLAT_LABEL={pc:"PC",movil:"Android",web:"Web"};
+const TYPE_LABEL={movie:"Película",tv:"Serie",anime:"Anime",novel:"Novela",wwe:"WWE"};
+function viendoCard(v){const list=v?.viendo_ahora||[];
+ return `<div class="card" style="margin-top:16px"><h3>Viendo ahora en la web</h3><div class="hint">${list.length?num(list.length)+" persona(s) con el reproductor abierto en vorek.lat":"Nadie está viendo nada en la web en este momento"} · se actualiza cada 30 segundos</div>
+ ${list.length?list.map(p=>`<div class="row">${avatarHtml(p.email)}<div class="grow"><div class="t">${esc(p.title||"Sin título")} ${p.type?`<span class="chip red">${esc(TYPE_LABEL[p.type]||p.type)}</span>`:""}</div><div class="s">${esc(p.email)} ${p.invitado?"· invitado sin cuenta":""} · desde ${p.desde?ago(p.desde):"ahora mismo"}</div></div><span class="chip green">viendo</span></div>`).join(""):'<div class="empty">Cuando alguien le dé Reproducir en la web, aparece aquí con la peli que está viendo 🎬</div>'}</div>`}
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),4200)}
 function badges(){const d=overview||{};return{chats:d.chats_sin_leer||0,quejas:d.quejas_nuevas||0,
  beta:(betaData?.releases||[]).filter(r=>r.status==="pendiente").length,
  devs:(betaData?.applications||[]).filter(r=>r.status==="pendiente").length}}
 function renderNav(){const b=badges();
- $("#nav").innerHTML=NAV.map(([g,items])=>`<div class="navgroup">${g}</div>`+items.map(([id,ic,label])=>
+ const navHtml=NAV.map(([g,items])=>`<div class="navgroup">${g}</div>`+items.map(([id,ic,label])=>
  `<button class="navitem ${tab===id?"on":""}" onclick="go('${id}')">${ico(ic)}${label}${b[id]?`<span class="badge">${b[id]}</span>`:""}</button>`).join("")).join("");
+ if(navHtml!==lastNavHtml){lastNavHtml=navHtml;$("#nav").innerHTML=navHtml}
  $("#mobilebar").innerHTML=[["resumen","grid"],["visitas","eye"],["chats","chat"],["beta","rocket"],["usuarios","users"]].map(([id,ic])=>
  `<button class="${tab===id?"on":""}" onclick="go('${id}')" aria-label="${id}">${ico(ic,22)}${b[id]?`<span class="badge">${b[id]}</span>`:""}</button>`).join("");}
-function go(id){tab=id;$("#pageTitle").textContent=TITLES[id][0];$("#pageSub").textContent=TITLES[id][1];renderNav();render();window.scrollTo({top:0})}
-async function rpc(name,args={}){const{data,error}=await sb.rpc(name,args);if(error)throw error;return data}
-async function refreshAll(manual){try{
- const[ov,vi,us,ch]=await Promise.all([rpc("admin_overview"),rpc("admin_web_visits").catch(()=>null),rpc("admin_users_list").catch(()=>[]),rpc("admin_chats").catch(()=>[])]);
- overview=ov;visits=vi;users=Array.isArray(us)?us:(us?.usuarios||[]);chats=Array.isArray(ch)?ch:(ch?.chats||[]);
- await fetchBeta();lastOk=new Date();setLive(true);renderNav();render();
+function go(id){tab=id;lastViewHtml="";$("#pageTitle").textContent=TITLES[id][0];$("#pageSub").textContent=TITLES[id][1];renderNav();render();window.scrollTo({top:0});
+ if(id==="portada"&&!heroCandidates.length&&!heroBusy)loadHeroCandidates("");
+ if(id==="servidores"&&Date.now()-healthAt>45000)runHealth()}
+async function freshSession(){const{data}=await sb.auth.getSession();const s=data?.session;
+ if(!s)return null;
+ if(s.expires_at&&s.expires_at*1000<Date.now()+120000){
+  const{data:r,error}=await sb.auth.refreshSession();
+  if(error||!r?.session)return null;
+  return r.session}
+ return s}
+async function rpc(name,args={}){
+ const call=async()=>{const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),15000);
+  try{return await sb.rpc(name,args).abortSignal(ctrl.signal)}
+  catch(e){return{data:null,error:{code:"timeout",message:"El servidor está tardando demasiado. Espera unos segundos y reintenta."}}}
+  finally{clearTimeout(to)}};
+ let{data,error}=await call();
+ if(error&&(error.code==="42501"||error.code==="PGRST301"||/permission denied|jwt/i.test(error.message||""))){
+  const s=await freshSession();
+  if(s){const retry=await call();data=retry.data;error=retry.error}
+  if(error&&!s)throw new Error("tu sesión venció: cierra sesión y vuelve a entrar al panel")}
+ if(error)throw error;return data}
+let lastBetaAt=0;
+let lastUsersAt=0,lastHeroAt=0,lastHealthAt=0,refreshing=false;
+async function refreshAll(manual){if(refreshing&&!manual)return;refreshing=true;try{
+ // Solo lo que la pestaña visible necesita; lo pesado (usuarios, portada,
+ // salud) se cachea 5 min. Antes eran 6 RPC cada 60 s miraras lo que miraras.
+ const needUsers=manual||tab==="usuarios"||tab==="resumen"||Date.now()-lastUsersAt>300000;
+ const[ov,vi,us,ch,tk]=await Promise.all([rpc("admin_overview"),rpc("admin_web_visits").catch(()=>null),needUsers?rpc("admin_users_list").catch(()=>null):Promise.resolve(null),rpc("admin_chats").catch(()=>[]),rpc("admin_tickets").catch(()=>[])]);
+ overview=ov;visits=vi;if(us!=null){users=Array.isArray(us)?us:(us?.usuarios||[]);lastUsersAt=Date.now()}chats=Array.isArray(ch)?ch:(ch?.chats||[]);tickets=Array.isArray(tk)?tk:[];
+ if(manual||tab==="portada"||Date.now()-lastHeroAt>300000){lastHeroAt=Date.now();rpc("web_home_hero").then(h=>{heroPinned=h||null;if(tab==="portada")render()}).catch(()=>{})}
+ if(manual||tab==="servidores"||Date.now()-lastHealthAt>300000){lastHealthAt=Date.now();rpc("admin_server_health").then(h=>{healthDb=h;if(tab==="servidores"||tab==="resumen")render()}).catch(()=>{})}
+ if(tab==="servidores"&&Date.now()-healthAt>45000)runHealth();
+ if(manual||tab==="beta"||tab==="desarrolladores"||Date.now()-lastBetaAt>300000){lastBetaAt=Date.now();fetchBeta().then(()=>{renderNav();render()}).catch(()=>{})}lastOk=new Date();setLive(true);renderNav();render();
  if(manual)toast("Datos actualizados 💛");
-}catch(e){setLive(false);if(manual)toast("No se pudo actualizar: "+(e.message||e))}}
+}catch(e){setLive(false);if(manual)toast("No se pudo actualizar: "+(e.message||e))}finally{refreshing=false}}
 async function fetchBeta(){try{const get=async p=>{const{data}=await sb.from(p.split("?")[0]).select("*");return data||[]};
  const[releases,applications,submissions,messages]=await Promise.all([
   sb.from("releases").select("*").order("target").then(r=>r.data||[]),
@@ -186,7 +261,7 @@ async function fetchBeta(){try{const get=async p=>{const{data}=await sb.from(p.s
  betaData={releases,applications,submissions,messages}}catch(e){betaData=betaData||{releases:[],applications:[],submissions:[],messages:[]}}}
 function setLive(ok){for(const id of["liveDot","liveDot2"])$( "#"+id).className="dot"+(ok?"":" off");
  $("#liveTxt").textContent=ok?"En vivo":"Sin conexión";
- $("#liveSub").textContent=lastOk?("Actualizado "+ago(lastOk)+" · cada 30 s"):"Datos cada 30 segundos";
+ $("#liveSub").textContent=lastOk?("Actualizado "+ago(lastOk)+" · cada 60 s"):"Datos cada 60 segundos";
  const on=visits?.en_linea??overview?.web_en_linea??0;$("#onlinePill").textContent=num(on)+" en la web ahora"}
 const kpi=(label,val,delta,icon,cls="")=>`<div class="card kpi ${cls}"><div class="label">${label}<span class="ico">${ico(icon,18)}</span></div><div class="num">${val}</div><div class="delta">${delta}</div></div>`;
 const avatarHtml=(email,foto,size=38)=>{const f=String(foto||"");const ok=/^(https?:|data:image\/)/.test(f);
@@ -200,6 +275,7 @@ function vResumen(){const d=overview||{},v=visits||{},disp=d.dispositivos||{};
  return `<div class="grid kpis">
  ${kpi("Usuarios registrados",num(d.usuarios_total),"+"+num(d.usuarios_hoy)+" en las últimas 24 h","users")}
  ${kpi("En la web ahora",num(v.en_linea??d.web_en_linea),num(v.en_linea_invitados)+" invitados · "+num(v.en_linea_registrados)+" con cuenta","globe","violet")}
+ ${kpi("Viendo una peli (web)",num((v.viendo_ahora||[]).length),(v.viendo_ahora||[]).length?esc((v.viendo_ahora[0].title||"")+" · "+(v.viendo_ahora[0].email||"")):"nadie con el reproductor abierto","play","red")}
  ${kpi("Visitas hoy",num(v.visitas_hoy),num(v.visitas_hoy_invitados)+" sin registrarse","eye","blue")}
  ${kpi("Activos ahora (apps)",num(d.activos_ahora),num(d.activos_30min)+" en 30 min · "+num(d.activos_24h)+" en 24 h","play","green")}
  ${kpi("Reproducciones",num(d.reproducciones_total),num(d.reproducciones_hoy)+" hoy","chart","amber")}
@@ -209,8 +285,15 @@ function vResumen(){const d=overview||{},v=visits||{},disp=d.dispositivos||{};
  <div class="card"><h3>Usuarios por plataforma</h3><div class="hint">Presencia real de PC, Android y web</div>
  ${dev("pc","PC · Windows","monitor")}${dev("movil","Android","phone")}${dev("web","Web · vorek.lat","globe")}</div>
  <div class="card"><h3>Web en vivo</h3><div class="hint">${num(d.web_visitas_total)} visitas acumuladas · ${num(d.web_sesiones_total)} sesiones · invitados incluidos</div>
- ${(v.ahora||d.web_ahora||[]).length?(v.ahora||d.web_ahora).map(p=>`<div class="row">${avatarHtml(p.email)}<div class="grow"><div class="t">${esc(p.email)} ${p.invitado?'<span class="chip violet">invitado</span>':''}</div><div class="s">${esc(p.path||"/")} · ${ago(p.last_seen)}</div></div><span class="dot"></span></div>`).join(""):'<div class="empty">Nadie en la web en este momento</div>'}
+ ${(v.ahora||d.web_ahora||[]).length?(v.ahora||d.web_ahora).map(p=>`<div class="row">${avatarHtml(p.email)}<div class="grow"><div class="t">${esc(p.email)} ${p.invitado?'<span class="chip violet">invitado</span>':''}</div><div class="s">${p.watching?"🎬 Viendo "+esc(p.watching_title||"una peli"):esc(p.path||"/")} · ${ago(p.last_seen)}</div></div><span class="dot"></span></div>`).join(""):'<div class="empty">Nadie en la web en este momento</div>'}
  <button class="btn ghost small" style="margin-top:12px" onclick="go('visitas')">Ver visitas completas</button></div></div>
+ ${viendoCard(v)}
+ <div class="card" style="margin-top:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+ <span class="dot${health&&health.services.some(x=>!x.ok)?" off":""}"></span>
+ <div class="grow" style="flex:1;min-width:220px"><b>Salud de servidores</b>
+ <div style="color:var(--faint);font-size:12.5px">${health?health.services.filter(x=>x.ok).length+"/"+health.services.length+" servicios en línea · comprobado "+ago(health.at):healthDb?"Base de datos "+fmtBytes(healthDb.db_tamano_bytes)+" · "+healthDb.db_conexiones+"/"+healthDb.db_max_conexiones+" conexiones":"Comprobación en vivo de web, Admin, cuentas, catálogo, actualizaciones y correo"}</div></div>
+ <button class="btn ghost small" onclick="go('servidores')">Ver salud completa</button>
+ <button class="btn ghost small" onclick="go('portada')">Elegir portada web</button></div>
  <div class="grid cols2" style="margin-top:16px">
  <div class="card"><h3>Más vistas · general</h3><div class="hint">Reproducciones con telemetría activada (${num(d.consentimiento_on)} sí · ${num(d.consentimiento_off)} no)</div>${topList(d.top_general,"Todavía no hay reproducciones registradas")}</div>
  <div class="card"><h3>Usuarios recientes</h3><div class="hint">Últimas cuentas creadas</div>
@@ -225,64 +308,343 @@ function vVisitas(){const v=visits;if(!v)return `<div class="card empty">Cargand
  ${kpi("Visitas 30 días",num(v.visitas_30d),num(v.registros_7d)+" registros nuevos en 7 días","users","green")}
  ${kpi("Sesiones totales",num(v.sesiones_total),num(v.sesiones_invitados)+" de invitados sin cuenta","monitor","amber")}
  ${kpi("Visitas acumuladas",num(Math.max(total,legacy)),"Conteo desde que existe el registro de presencia","flag")}
+ ${kpi("Viendo una peli ahora",num((v.viendo_ahora||[]).length),"con el reproductor abierto en la web","play","red")}
  </div>
+ ${viendoCard(v)}
+ ${mapaCard(v)}
  <div class="card" style="margin-top:16px"><h3>Visitas por día · últimos 14 días</h3><div class="hint">Hora de República Dominicana. Violeta = invitados sin registro, rojo = con sesión iniciada.</div>
  <div class="chart">${serie.map(x=>{const g=x.invitados||0,r=Math.max((x.visitas||0)-g,0);
   return `<div class="col" title="${esc(x.dia)}: ${x.visitas} visitas (${g} invitados, ${x.personas} personas)"><span class="val">${x.visitas||""}</span><div class="stk" style="height:${Math.max((x.visitas||0)/max*100,2)}%"><div class="seg-g" style="height:${x.visitas?g/x.visitas*100:0}%"></div><div class="seg-r" style="height:${x.visitas?r/x.visitas*100:0}%"></div></div><span class="day">${new Date(x.dia+"T12:00").toLocaleDateString("es-DO",{weekday:"narrow"})}${new Date(x.dia+"T12:00").getDate()}</span></div>`}).join("")}</div>
  <div class="legend"><span><i style="background:#7c5cff"></i>Invitados sin registro</span><span><i style="background:#e50914"></i>Con sesión</span></div></div>
  <div class="grid cols2" style="margin-top:16px">
  <div class="card"><h3>Ahora mismo en vorek.lat</h3><div class="hint">Se actualiza cada 30 segundos</div>
- ${(v.ahora||[]).length?v.ahora.map(p=>`<div class="row">${avatarHtml(p.email)}<div class="grow"><div class="t">${esc(p.email)} ${p.invitado?'<span class="chip violet">invitado</span>':'<span class="chip green">con cuenta</span>'}</div><div class="s">En ${esc(p.path||"/")} · ${ago(p.last_seen)}</div></div><span class="dot"></span></div>`).join(""):'<div class="empty">Nadie en la web ahora mismo</div>'}</div>
+ ${(v.ahora||[]).length?v.ahora.map(p=>`<div class="row">${avatarHtml(p.email)}<div class="grow"><div class="t">${esc(p.email)} ${p.invitado?'<span class="chip violet">invitado</span>':'<span class="chip green">con cuenta</span>'}</div><div class="s">${p.watching?"🎬 Viendo "+esc(p.watching_title||"una peli"):"En "+esc(p.path||"/")}${p.city||p.country?" · "+flag(p.country_code)+" "+esc(p.city||p.country):""} · ${ago(p.last_seen)}</div></div><span class="dot"></span></div>`).join(""):'<div class="empty">Nadie en la web ahora mismo</div>'}</div>
  <div class="card"><h3>Páginas más visitadas · 30 días</h3><div class="hint">Entradas por ruta, invitados incluidos</div>
  ${(v.rutas_top||[]).length?(()=>{const m=Math.max(...v.rutas_top.map(r=>r.visitas),1);return v.rutas_top.map(r=>`<div class="row"><div class="grow"><div class="t">${esc(r.path)}</div><div class="bar" style="margin-top:7px"><i style="width:${Math.round(r.visitas/m*100)}%"></i></div></div><span class="chip">${num(r.visitas)}</span></div>`).join("")})():'<div class="empty">El conteo detallado por página empieza hoy</div>'}</div></div>
  <div class="card" style="margin-top:16px"><h3>Últimas sesiones</h3><div class="hint">Registrados e invitados, lo más reciente primero</div>
- <div style="overflow-x:auto"><table><tr><th>Quién</th><th>Tipo</th><th>Última página</th><th>Visitas</th><th>Primera vez</th><th>Última actividad</th></tr>
- ${(v.recientes||[]).map(p=>`<tr><td><b>${esc(p.email)}</b></td><td>${p.invitado?'<span class="chip violet">Invitado</span>':'<span class="chip green">Registrado</span>'}</td><td>${esc(p.path||"/")}</td><td>${num(p.visits)}</td><td>${fmtD(p.first_seen)}</td><td>${ago(p.last_seen)}</td></tr>`).join("")}</table></div></div>`}
-function chatRow(c){const kind=c.kind||c.tipo||"soporte";const unread=c.sin_leer||0;
+ <div style="overflow-x:auto"><table><tr><th>Quién</th><th>Tipo</th><th>Lugar</th><th>Última página</th><th>Visitas</th><th>Primera vez</th><th>Última actividad</th></tr>
+ ${(v.recientes||[]).map(p=>`<tr><td><b>${esc(p.email)}</b></td><td>${p.invitado?'<span class="chip violet">Invitado</span>':'<span class="chip green">Registrado</span>'}</td><td>${p.city||p.country?flag(p.country_code)+" "+esc([p.city,p.country].filter(Boolean).join(", ")):"—"}</td><td>${esc(p.path||"/")}</td><td>${num(p.visits)}</td><td>${fmtD(p.first_seen)}</td><td>${ago(p.last_seen)}</td></tr>`).join("")}</table></div></div>`}
+/* ===== PORTADA WEB ===== */
+const fmtBytes=b=>{b=Number(b||0);if(b<1024)return b+" B";if(b<1048576)return (b/1024).toFixed(0)+" KB";if(b<1073741824)return (b/1048576).toFixed(1)+" MB";return (b/1073741824).toFixed(2)+" GB"};
+const flag=cc=>cc&&/^[A-Z]{2}$/.test(cc)?String.fromCodePoint(...[...cc].map(c=>127397+c.charCodeAt(0))):"🌍";
+function heroNorm(x){return{id:x.id??x.tmdb_id,type:x.type||"movie",title:x.title||x.name||"Sin título",
+ poster:x.poster||x.poster_url||null,backdrop:x.backdrop||x.backdrop_url||x.poster||x.poster_url||null,
+ logo:x.logo||null,year:x.year||null,rating:x.rating?.average??x.rating??null,
+ overview:String(x.overview||"").replace(/<[^>]*>/g," ").trim(),genres:x.genres||[],votes:x.votes??null,verified:x.verified===true}}
+async function loadHeroCandidates(q){
+ heroBusy=true;heroQ=q;render();
+ try{
+  const{data,error}=await sb.functions.invoke("catalogo",{body:q?{action:"search",query:q}:{action:"home"}});
+  if(error)throw error;
+  let items=(data?.items||[]).map(heroNorm).filter(x=>x.verified&&x.backdrop);
+  if(!q)items.sort((a,b)=>((b.votes||0)*(b.rating||0))-((a.votes||0)*(a.rating||0)));
+  heroCandidates=items.slice(0,24);heroSearched=true;
+ }catch(e){toast("No se pudo cargar el catálogo: "+(e.message||e));heroCandidates=[]}
+ heroBusy=false;if(tab==="portada")render()}
+async function setHero(i){const x=heroCandidates[i];if(!x)return;
+ try{heroPinned=await rpc("admin_set_home_hero",{p_item:{type:x.type,id:x.id,title:x.title,
+   backdrop:x.backdrop,poster:x.poster,logo:x.logo,overview:x.overview,year:x.year,rating:x.rating,genres:x.genres}});
+  toast("Portada puesta: «"+x.title+"» ya abre el Inicio de la web 🎬");render()}
+ catch(e){toast("No se pudo poner la portada: "+(e.message||e))}}
+async function clearHero(){
+ try{await rpc("admin_set_home_hero",{p_item:null});heroPinned=null;
+  toast("Portada automática otra vez: famosas rotando a diario 💛");render()}
+ catch(e){toast("No se pudo volver a automática: "+(e.message||e))}}
+function vPortada(){const h=heroPinned;
+ const current=h===undefined?`<div class="card empty">Cargando la portada actual…</div>`
+  :h?`<div class="hero-preview">${h.backdrop?`<img class="bg" src="${esc(h.backdrop)}" alt="">`:""}
+    <div class="copy"><span class="chip green" style="align-self:flex-start">Fijada por ti · ${ago(h.updated_at)}</span>
+    <h3>${esc(h.title)}</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip red">${esc(TYPE_LABEL[h.type]||h.type)}</span>
+    ${h.year?`<span class="chip">${h.year}</span>`:""}${h.rating?`<span class="chip">★ ${Number(h.rating).toFixed(1)}</span>`:""}
+    ${(h.genres||[]).slice(0,3).map(g=>`<span class="chip">${esc(g)}</span>`).join("")}</div>
+    ${h.overview?`<p>${esc(h.overview)}</p>`:""}
+    <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:4px">
+    <a class="btn small" style="text-decoration:none" href="https://vorek.lat/app" target="_blank" rel="noopener">Verla en la web</a>
+    <button class="btn ghost small" onclick="clearHero()">Volver a automática</button></div></div></div>`
+  :`<div class="card"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <span class="chip violet">Automática</span><b>Películas muy famosas rotando cada día</b></div>
+    <p style="color:var(--mut);line-height:1.65;font-size:14px;margin-top:10px">Ahora mismo el Inicio de vorek.lat abre con una película muy famosa (5.000+ votos) que cambia a diario.
+    Elige una abajo y esa será la portada fija hasta que la cambies o vuelvas a automática. En perfil Niños, si la portada no es apta, la web usa la automática.</p></div>`;
+ const cards=heroCandidates.map((x,i)=>{const on=h&&h.type===x.type&&Number(h.id)===Number(x.id);
+  return `<button class="pickcard ${on?"on":""}" onclick="setHero(${i})" title="Poner «${esc(x.title)}» de portada">
+   <span class="thumb" style="display:block"><img loading="lazy" src="${esc(x.backdrop)}" alt="">
+   ${on?'<span class="chip green" style="position:absolute;top:10px;left:10px">Portada actual</span>':""}</span>
+   <span class="meta" style="display:block"><b>${esc(x.title)}</b>
+   <span>${esc(TYPE_LABEL[x.type]||x.type)}${x.year?" · "+x.year:""}${x.rating?" · ★ "+Number(x.rating).toFixed(1):""}${x.votes?" · "+num(x.votes)+" votos":""}</span>
+   <span style="display:block;margin-top:8px;color:${on?"var(--green)":"#ff8b94"};font-weight:850">${on?"✓ Es la portada":"Poner de portada"}</span></span></button>`}).join("");
+ return `${current}
+ <div class="card" style="margin-top:16px"><h3>Elegir otra portada</h3>
+ <div class="hint">Busca en el catálogo real de la web o elige entre las más famosas. Solo aparecen títulos verificados disponibles.</div>
+ <form style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px" onsubmit="event.preventDefault();loadHeroCandidates(document.getElementById('heroSearch').value.trim())">
+ <label class="search" style="flex:1;min-width:min(320px,100%)">${ico("eye",18)}<input id="heroSearch" placeholder="Buscar peli, serie, anime…" value="${esc(heroQ)}"></label>
+ <button class="btn small" type="submit">Buscar</button>
+ ${heroQ?`<button class="btn ghost small" type="button" onclick="loadHeroCandidates('')">Ver famosas</button>`:""}</form>
+ ${heroBusy?'<div class="empty">Cargando catálogo…</div>'
+   :cards?`<div class="pickgrid">${cards}</div>`
+   :`<div class="empty">${heroSearched?"Sin resultados con portada disponible. Prueba otro título.":"Toca Buscar o espera las famosas."}</div>`}
+ </div>`}
+/* ===== MAPA DE VISITAS ===== */
+const LAND=[
+ [[-168,66],[-140,70],[-125,72],[-110,68],[-95,69],[-85,66],[-80,62],[-78,58],[-65,50],[-55,47],[-65,44],[-70,42],[-74,39],[-76,35],[-80,32],[-81,26],[-84,30],[-89,30],[-94,29],[-97,26],[-97,22],[-94,18],[-90,21],[-87,21],[-88,16],[-83,9],[-79,9],[-83,15],[-92,15],[-97,16],[-102,20],[-105,23],[-110,24],[-114,29],[-117,33],[-122,37],[-124,46],[-130,54],[-145,60],[-158,58],[-165,60]],
+ [[-45,60],[-30,68],[-22,70],[-25,76],[-40,80],[-55,76],[-58,68],[-53,64]],
+ [[-79,9],[-72,12],[-64,10],[-52,5],[-44,-3],[-35,-8],[-39,-15],[-40,-22],[-48,-26],[-52,-33],[-58,-39],[-65,-41],[-65,-45],[-67,-50],[-69,-54],[-71,-54],[-74,-50],[-73,-44],[-73,-37],[-71,-30],[-70,-20],[-75,-15],[-79,-8],[-80,-4],[-77,1],[-80,5]],
+ [[-17,15],[-10,31],[0,36],[10,37],[20,32],[30,31],[35,28],[40,20],[43,12],[51,12],[51,10],[42,-2],[40,-10],[36,-20],[33,-26],[28,-33],[20,-35],[16,-28],[13,-18],[12,-6],[9,0],[9,4],[-8,5],[-13,8]],
+ [[-9,43],[-2,49],[0,51],[5,53],[8,55],[8,57],[18,56],[21,60],[25,60],[30,62],[28,71],[40,67],[50,69],[68,70],[90,75],[110,74],[130,72],[150,70],[170,66],[178,65],[162,60],[156,51],[142,50],[140,40],[129,33],[122,31],[120,25],[110,20],[108,12],[103,6],[100,8],[98,16],[92,16],[89,22],[80,15],[77,8],[72,20],[66,25],[57,26],[52,29],[48,30],[44,29],[35,36],[30,36],[27,37],[23,36],[19,42],[12,44],[7,44],[3,43],[-2,37],[-9,37]],
+ [[113,-22],[114,-28],[115,-34],[118,-35],[124,-33],[130,-32],[136,-35],[140,-38],[145,-38],[150,-37],[153,-30],[153,-25],[150,-22],[146,-19],[142,-11],[142,-14],[136,-15],[132,-11],[126,-14],[122,-17],[118,-20]],
+ [[130,31],[133,34],[137,35],[140,36],[141,40],[142,44],[140,42],[139,38],[136,34],[132,33]],
+ [[-5,50],[-3,53],[-5,56],[-3,58],[0,54],[1,51]]];
+const proj=(lon,lat)=>[((lon+180)/360*1000).toFixed(1),((78-lat)/136*460).toFixed(1)];
+function mapaCard(v){const pts=v.mapa||[],now=v.mapa_ahora||[],paises=v.paises||[];
+ const con=v.con_ubicacion_30d||0,sin=v.sin_ubicacion_30d||0;
+ const land=LAND.map(poly=>`<polygon class="land" points="${poly.map(([lon,lat])=>proj(lon,lat).join(",")).join(" ")}"/>`).join("");
+ const maxV=Math.max(...pts.map(p=>p.visitas||0),1);
+ const dots=pts.map(p=>{const[x,y]=proj(p.lon,p.lat);const r=4+Math.sqrt((p.visitas||1)/maxV)*11;
+  return `<circle class="mappt" cx="${x}" cy="${y}" r="${r.toFixed(1)}" opacity=".82"><title>${esc(p.city||p.country)} · ${num(p.visitas)} visitas · ${num(p.personas)} personas</title></circle>`}).join("");
+ const nowDots=now.map(p=>{const[x,y]=proj(p.lon,p.lat);
+  return `<circle class="mapnow" cx="${x}" cy="${y}" r="6"><title>Ahora: ${esc(p.city||p.country)} · ${num(p.personas)} persona(s)</title></circle>`}).join("");
+ const maxP=Math.max(...paises.map(p=>p.visitas||0),1);
+ return `<div class="card" style="margin-top:16px"><h3>Mapa de visitas · últimos 30 días</h3>
+ <div class="hint">Ubicación aproximada por país/ciudad (sin guardar IP). Rojo = visitas del mes, verde parpadeante = en la web ahora mismo.
+ ${con?num(con)+" visitas con ubicación":""}${sin?" · "+num(sin)+" sin ubicación (anteriores al mapa o sin permiso de red)":""}</div>
+ <div class="mapwrap"><svg viewBox="0 0 1000 460" role="img" aria-label="Mapa mundial de visitas">${land}${dots}${nowDots}</svg></div>
+ ${pts.length?`<div class="grid cols2" style="margin-top:16px">
+  <div><h3 style="font-size:14px">Países</h3><div class="hint">Visitas en 30 días</div>
+  ${paises.map(p=>`<div class="row"><span style="font-size:20px">${flag(p.country_code)}</span>
+   <div class="grow"><div class="t">${esc(p.country)}</div>
+   <div class="bar" style="margin-top:6px"><i style="width:${Math.round(p.visitas/maxP*100)}%"></i></div></div>
+   <span class="chip">${num(p.visitas)} visitas</span><span class="chip violet">${num(p.invitados)} invitados</span></div>`).join("")}</div>
+  <div><h3 style="font-size:14px">Ciudades</h3><div class="hint">Donde más entran a vorek.lat</div>
+  ${pts.slice(0,10).map(p=>`<div class="row"><span style="font-size:18px">${flag(p.country_code)}</span>
+   <div class="grow"><div class="t">${esc(p.city||p.country)}</div><div class="s">${esc(p.country)} · última ${ago(p.ultima)}</div></div>
+   <span class="chip red">${num(p.visitas)}</span></div>`).join("")}</div></div>`
+ :`<div class="empty">El mapa se empieza a llenar con las visitas nuevas desde hoy: cada persona que entre a vorek.lat (registrada o invitada) aparecerá aquí con su país y ciudad aproximados 🌍</div>`}
+ </div>`}
+/* ===== SALUD DE SERVIDORES ===== */
+async function timed(fn){const t=performance.now();
+ try{const r=await fn();return{...r,ms:Math.round(performance.now()-t)}}
+ catch(e){return{ok:false,ms:Math.round(performance.now()-t),detail:"No respondió: "+(e.message||e)}}}
+async function fetchCheck(url,opts={},timeout=12000){
+ const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),timeout);
+ try{const r=await fetch(url,{cache:"no-store",signal:ctrl.signal,...opts});
+  return{r,ok:r.ok,status:r.status}}finally{clearTimeout(to)}}
+async function runHealth(){if(healthBusy)return;healthBusy=true;healthAt=Date.now();
+ if(tab==="servidores")render();
+ const B=SUPABASE_URL;
+ const checks=[
+  ["Web oficial","vorek.lat · presentación y app web",async()=>{
+    const{r,ok,status}=await fetchCheck("https://vorek.lat/?salud="+Date.now());
+    const txt=ok?await r.text():"";
+    return{ok:ok&&txt.includes("VREK"),detail:ok?"Responde 200 · "+fmtBytes(txt.length):"HTTP "+status}}],
+  ["Admin web","admin.vorek.lat · este panel",async()=>{
+    const{r,ok,status}=await fetchCheck("https://admin.vorek.lat/?salud="+Date.now());
+    const txt=ok?await r.text():"";
+    return{ok:ok&&txt.includes("VREK Admin"),detail:ok?"Responde 200 · "+fmtBytes(txt.length):"HTTP "+status}}],
+  ["Cuentas y sesiones","Supabase Auth · entrar, registrarse, códigos",async()=>{
+    const{r,ok,status}=await fetchCheck(B+"/auth/v1/health",{headers:{apikey:SUPABASE_KEY}});
+    let v="";try{v=(await r.json())?.version||""}catch(e){}
+    return{ok,detail:ok?"Auth saludable"+(v?" · v"+v:""):"HTTP "+status}}],
+  ["Base de datos","Supabase Postgres · perfiles, chats, visitas",async()=>{
+    const h=await rpc("admin_server_health");healthDb=h;
+    return{ok:true,detail:fmtBytes(h.db_tamano_bytes)+" · "+h.db_conexiones+"/"+h.db_max_conexiones+" conexiones · caché "+(h.db_cache_hit??"—")+"%"}}],
+  ["Catálogo","Edge Function catalogo · películas y series de la web",async()=>{
+    const{data,error}=await sb.functions.invoke("catalogo",{body:{action:"home"}});
+    if(error)throw error;
+    const n=data?.items?.length||0;
+    return{ok:n>0,warn:n>0&&n<20,detail:num(n)+" títulos verificados ahora"}}],
+  ["Actualizaciones","Storage vrek-updates · manifiestos PC/Android/Admin",async()=>{
+    const names=["pc-beta.json","movil-beta.json","admin-estable.json"];const vers=[];
+    for(const n of names){const{r,ok}=await fetchCheck(B+"/storage/v1/object/public/vrek-updates/"+n+"?v="+Date.now());
+     if(!ok)throw new Error("Falta "+n);vers.push(n.replace(".json","")+" "+(await r.json()).version)}
+    return{ok:true,detail:vers.join(" · ")}}],
+  ["Descarga Android","Enlace siempre a la última estable",async()=>{
+    const{r,status}=await fetchCheck(B+"/functions/v1/descargar",{method:"HEAD",redirect:"manual"});
+    return{ok:status>=200&&status<400,detail:"HTTP "+status+(r.headers.get("location")?" · redirige al APK":"")}}],
+  ["Correo corporativo","DNS MX de vorek.lat → Zoho Mail",async()=>{
+    const{r,ok}=await fetchCheck("https://dns.google/resolve?name=vorek.lat&type=MX");
+    const d=ok?await r.json():{};const ans=(d.Answer||[]).map(a=>a.data).join(" ");
+    return{ok:/zoho/i.test(ans),detail:/zoho/i.test(ans)?"MX de Zoho activos ("+(d.Answer||[]).length+")":"MX no apunta a Zoho"}}],
+  ["DNS de dominios","vorek.lat y admin.vorek.lat resuelven",async()=>{
+    const get=async(u)=>{const{r}=await fetchCheck(u);return r.json()};
+    const[a,c]=await Promise.all([get("https://dns.google/resolve?name=vorek.lat&type=A"),
+      get("https://dns.google/resolve?name=admin.vorek.lat&type=CNAME")]);
+    const okA=(a.Answer||[]).length>0,okC=(c.Answer||[]).some(x=>/github\.io/.test(x.data));
+    return{ok:okA&&okC,detail:(okA?"vorek.lat ✓":"vorek.lat ✗")+" · "+(okC?"admin → GitHub Pages ✓":"admin ✗")}}],
+ ];
+ const services=await Promise.all(checks.map(async([name,desc,fn])=>{
+  const r=await timed(fn);
+  const warn=r.ok&&(r.warn||r.ms>4000);
+  return{name,desc,ok:r.ok,warn,ms:r.ms,detail:r.detail||""}}));
+ health={at:new Date(),services};healthBusy=false;
+ if(tab==="servidores"||tab==="resumen")render()}
+function vServidores(){const h=health,db=healthDb;
+ const svc=h?h.services:[];
+ const bad=svc.filter(x=>!x.ok).length,warn=svc.filter(x=>x.ok&&x.warn).length;
+ const banner=!h?`<div class="card empty">${healthBusy?"Comprobando cada servidor en vivo…":"Pulsa Comprobar ahora"}</div>`
+  :`<div class="card" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+    <span class="dot${bad?" off":""}" style="${bad?"background:var(--red2);box-shadow:0 0 0 4px rgba(229,9,20,.18)":""}"></span>
+    <div class="grow" style="flex:1;min-width:220px"><b style="font-size:17px">${bad?bad+" servicio(s) con problema":warn?"Todo funciona, "+warn+" lento(s)":"Todo el ecosistema está saludable 🎉"}</b>
+    <div style="color:var(--faint);font-size:12.5px">Comprobado ${ago(h.at)} desde tu navegador, en vivo. Se repite solo cada 45 s en esta pantalla.</div></div>
+    <button class="btn small" onclick="healthAt=0;runHealth()" ${healthBusy?"disabled":""}>${healthBusy?"Comprobando…":"Comprobar ahora"}</button></div>`;
+ const cards=svc.map(x=>`<div class="card svc"><span class="st ${!x.ok?"bad":x.warn?"warn":"ok"}"></span>
+  <div class="grow" style="flex:1;min-width:0"><div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap">
+  <b>${esc(x.name)}</b><span class="chip ${!x.ok?"red":x.warn?"amber":"green"}">${!x.ok?"Caído":x.warn?"Lento":"En línea"}</span>
+  <span class="chip">${num(x.ms)} ms</span></div>
+  <div style="color:var(--faint);font-size:12.5px;margin-top:3px">${esc(x.desc)}</div>
+  <div style="color:var(--mut);font-size:13px;margin-top:7px;word-break:break-word">${esc(x.detail)}</div></div></div>`).join("");
+ const dbCard=db?`<div class="card" style="margin-top:16px"><h3>Base de datos por dentro</h3>
+  <div class="hint">Datos reales de Postgres y Storage, ahora mismo</div>
+  <div class="grid kpis">
+  ${kpi("Tamaño BD",fmtBytes(db.db_tamano_bytes),num(db.usuarios_total)+" cuentas registradas","database","blue")}
+  ${kpi("Conexiones",num(db.db_conexiones)+" / "+num(db.db_max_conexiones),num(db.db_conexiones_activas)+" activas ahora","activity","violet")}
+  ${kpi("Caché BD",(db.db_cache_hit??"—")+"%","lecturas servidas desde memoria","chart","green")}
+  ${kpi("Web en línea",num(db.web_en_linea),"último latido "+ago(db.ultimo_latido_web),"globe")}
+  ${kpi("Visitas 24 h",num(db.visitas_24h),"última "+ago(db.ultima_visita_web),"eye","amber")}
+  ${kpi("Actualizaciones guardadas",num(db.actualizaciones_archivos)+" archivos",fmtBytes(db.actualizaciones_bytes)+" en Storage","rocket")}
+  ${kpi("Chats sin leer",num(db.chats_sin_leer),"soporte + directo con VOREK","chat")}
+  ${kpi("Portada web",db.portada_fijada?esc(db.portada_fijada):"Automática",db.portada_fijada?"fijada por ti en Portada web":"famosas rotando a diario","image","violet")}
+  </div></div>`:"";
+ return `${banner}${svc.length?`<div class="grid cols2" style="margin-top:16px">${cards}</div>`:""}${dbCard}
+ <div class="card" style="margin-top:16px"><h3>Qué no se puede comprobar desde aquí</h3>
+ <div class="hint">Honesto, sin inventar estados</div>
+ <p style="color:var(--mut);line-height:1.65;font-size:14px">GitHub Actions (compilación) y la cuota de Supabase/Zoho no exponen su estado a este panel sin claves de esas consolas:
+ si una compilación falla, se ve en GitHub; si el correo deja de llegar, el chequeo de DNS de arriba avisa de la parte que sí se puede ver.
+ La IA de soporte depende de su clave en Supabase Secrets: si falta, el chat guarda el mensaje y responde el equipo.</p></div>`}
+function chatRow(c){const kind=c.kind||c.tipo||"support";const unread=c.sin_leer||0;
  return `<button class="chatitem ${chatSel&&chatSel.user===c.user_id&&chatSel.kind===kind?"on":""}" onclick="openChat('${c.user_id}','${kind}')">
  ${avatarHtml(c.email,c.foto||c.avatar_url,44)}<span class="grow" style="min-width:0;text-align:left">
  <span class="t" style="display:block;font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.email||"Usuario")} ${c.priority?'<span class="chip amber">prioridad</span>':""}</span>
- <span class="s" style="display:block;color:var(--faint);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${kind==="directo"?"Chat directo con VOREK":"Soporte"} · ${esc(c.ultimo||c.last_message||"")} ${c.ultima_actividad?"· "+ago(c.ultima_actividad):""}</span></span>
+ <span class="s" style="display:block;color:var(--faint);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${kind==="direct"?"Chat directo con VOREK":"Soporte"} · ${esc(c.ultimo||c.last_message||"")} ${c.ultima_actividad?"· "+ago(c.ultima_actividad):""}</span></span>
  ${unread?`<span class="badge">${unread}</span>`:""}</button>`}
-function vChats(){const list=chats.filter(c=>chatKindFilter==="todos"||(c.kind||"soporte")===chatKindFilter);
- return `<div class="tabs" style="margin-bottom:14px">
- ${[["todos","Todos"],["soporte","Soporte"],["directo","Directo con VOREK"]].map(([k,l])=>`<button class="tab ${chatKindFilter===k?"on":""}" onclick="chatKindFilter='${k}';render()">${l}</button>`).join("")}</div>
+const TST={abierto:"Abierto",en_curso:"En curso",resuelto:"Resuelto",cerrado:"Cerrado"};
+const tChip=t=>`<span class="chip ${t.status==="cerrado"?"":t.status==="resuelto"?"green":t.status==="en_curso"?"amber":"red"}">🎫 #${t.id} · ${TST[t.status]||t.status}</span>${t.priority==="alta"?' <span class="chip amber">prioridad alta</span>':""}${t.closed_by?` <span class="chip">cerrado por ${t.closed_by==="ia"?"la IA":t.closed_by==="usuario"?"el usuario":"VOREK"}</span>`:""}`;
+function ticketRow(t){const unread=t.sin_leer||0;
+ return `<button class="chatitem ${chatSel&&chatSel.ticket===t.id?"on":""}" onclick="openTicket(${t.id})">
+ ${avatarHtml(t.email,t.foto,44)}<span class="grow" style="min-width:0;text-align:left">
+ <span class="t" style="display:block;font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">#${t.id} · ${esc(t.subject||"Soporte")} ${t.priority_user?'<span class="chip amber">prioridad</span>':""}</span>
+ <span class="s" style="display:block;color:var(--faint);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.email||"Usuario")} · ${esc(t.platform||"")} ${esc(t.app_version||"")} · ${TST[t.status]||t.status} · ${esc(t.ultimo||"")}</span></span>
+ ${unread?`<span class="badge">${unread}</span>`:""}</button>`}
+function vChats(){
+ const tabs=[["tickets","🎫 Tickets"],["direct","Directo con VOREK"]].map(([k,l])=>`<button class="tab ${chatKindFilter===k?"on":""}" onclick="chatKindFilter='${k}';render()">${l}</button>`).join("");
+ if(chatKindFilter==="tickets"){
+  const q=ticketQ.toLowerCase();
+  const list=tickets.filter(t=>(ticketStatusFilter==="todos"||t.status===ticketStatusFilter)&&(!q||String(t.id).includes(q)||(t.email||"").toLowerCase().includes(q)||(t.subject||"").toLowerCase().includes(q)));
+  const filt=[["todos","Todos"],["abierto","Abiertos"],["en_curso","En curso"],["resuelto","Resueltos"],["cerrado","Cerrados"]].map(([k,l])=>`<button class="tab ${ticketStatusFilter===k?"on":""}" onclick="ticketStatusFilter='${k}';render()">${l} · ${k==="todos"?tickets.length:tickets.filter(t=>t.status===k).length}</button>`).join("");
+  return `<div class="tabs" style="margin-bottom:12px">${tabs}</div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
+  <label class="search"><input placeholder="Buscar ticket, correo o asunto…" value="${esc(ticketQ)}" oninput="ticketQ=this.value;render();const i=document.querySelector('.search input');i.focus();i.setSelectionRange(i.value.length,i.value.length)"></label>
+  <div class="tabs">${filt}</div></div>
+  <div class="chatwrap"><div class="card chatlist">${list.length?list.map(ticketRow).join(""):'<div class="empty">Sin tickets con ese filtro</div>'}</div>
+  <div class="card chatpane" id="chatPane">${chatSel&&chatSel.ticket?chatPaneHtml():'<div class="empty" style="margin:auto">Elige un ticket para leerlo y responder 🎫</div>'}</div></div>`;}
+ let list=chats.filter(c=>(c.kind||"support")==="direct");
+ return `<div class="tabs" style="margin-bottom:14px">${tabs}</div>
  <div class="chatwrap"><div class="card chatlist">${list.length?list.map(chatRow).join(""):'<div class="empty">Sin conversaciones todavía</div>'}</div>
- <div class="card chatpane" id="chatPane">${chatSel?chatPaneHtml():'<div class="empty" style="margin:auto">Elige una conversación para leerla y responder 💬</div>'}</div></div>`}
-function chatPaneHtml(){const c=chats.find(x=>x.user_id===chatSel.user&&(x.kind||"soporte")===chatSel.kind)||chatSel;
+ <div class="card chatpane" id="chatPane">${chatSel&&!chatSel.ticket?chatPaneHtml():'<div class="empty" style="margin:auto">Elige una conversación para leerla y responder 💬</div>'}</div></div>`}
+async function openTicket(id){const t=tickets.find(x=>x.id===id)||{};
+ chatSel={user:t.user_id,kind:"support",ticket:id,email:t.email,foto:t.foto,ai_enabled:t.ai_enabled};
+ chatMsgs=[];chatMsgsSig="";render();
+ try{const data=await rpc("admin_ticket_messages",{p_ticket:id});
+  chatMsgs=Array.isArray(data)?data:[];chatMsgsSig=chatMsgs.map(m=>m.id).join(",");
+  const tk=tickets.find(x=>x.id===id);if(tk)tk.sin_leer=0;
+ }catch(e){toast("No se pudieron cargar los mensajes: "+(e.message||e))}
+ const p=$("#chatPane");if(p&&tab==="chats"){p.innerHTML=chatPaneHtml();const m=$("#msgs");if(m)m.scrollTop=m.scrollHeight}}
+async function ticketStatus(st){if(!chatSel?.ticket)return;
+ try{const data=await rpc("support_ticket_set_status",{p_status:st,p_ticket:chatSel.ticket});
+  const i=tickets.findIndex(t=>t.id===chatSel.ticket);if(i>=0)tickets[i]={...tickets[i],...data};
+  toast(st==="cerrado"?"Ticket cerrado 🎫":st==="resuelto"?"Ticket resuelto ✅":"Ticket reabierto 🎫");
+  await openTicket(chatSel.ticket);refreshAll();
+ }catch(e){toast("No se pudo cambiar el ticket: "+(e.message||e))}}
+function mdFormat(t){const inline=s=>esc(s).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener" style="color:#ff6b74;font-weight:800">$1</a>').replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/(^|[^*])\*([^*\n]+)\*/g,"$1<em>$2</em>");
+ let h="",list=null;const close=()=>{if(list){h+="</"+list+">";list=null}};
+ for(const raw of String(t??"").split(/\n/)){const line=raw.trim();
+  const num=line.match(/^\d+[.)]\s+(.*)/),bul=line.match(/^[-•]\s+(.*)/);
+  if(num||bul){const kind=num?"ol":"ul";if(list!==kind){close();h+="<"+kind+">";list=kind}h+="<li>"+inline((num||bul)[1])+"</li>";continue}
+  close();if(!line){if(h&&!h.endsWith("<br><br>"))h+="<br>";continue}
+  if(h&&!h.endsWith("<br>")&&!h.endsWith("</ol>")&&!h.endsWith("</ul>"))h+="<br>";h+=inline(line)}
+ close();return h.replace(/(<br>)+$/,"")}
+
+
+function admActionsHtml(a){if(!a)return"";const b=Array.isArray(a.buttons)?a.buttons:[],o=a.options;let h="";
+ if(o?.options?.length)h+=`<div style="margin-top:8px"><b>${esc(o.question||"Opciones")}</b><div>${o.options.map(x=>`<span class="chip">${esc(x)}</span>`).join(" ")}</div></div>`;
+ if(b.length)h+=`<div style="margin-top:8px;display:flex;flex-direction:column;gap:5px">${b.map(x=>`<span class="chip">${esc(x.label||x.id)}</span>`).join("")}</div>`;
+ return h}
+
+function msgsHtml(c){return chatMsgs.length?chatMsgs.map(m=>{const sender=m.sender||m.remitente||"user";
+   const cls=sender==="system"?"ai":sender==="admin"||sender==="vorek"?"me":sender==="ai"||sender==="asistente"?"ai":"them";
+   const who=cls==="me"?"Tú · VOREK":cls==="ai"?"IA de soporte":esc((c||chatSel||{}).email||"Usuario");
+   return `<div class="bub ${cls}">${m.image_url?`<img src="${esc(m.image_url)}" alt="">`:""}${mdFormat(m.content||m.mensaje||"")}${admActionsHtml(m.actions)}<div class="meta">${who} · ${fmtD(m.created_at)}</div></div>`}).join("")
+   :'<div class="empty">Sin mensajes todavía. Escríbele el primer mensaje abajo 👇</div>'}
+function chatPaneHtml(){const c=chats.find(x=>x.user_id===chatSel.user&&(x.kind||"support")===chatSel.kind)||chatSel;
  return `<div class="chathead">${avatarHtml(c.email,c.foto||c.avatar_url,44)}
  <div class="grow" style="flex:1;min-width:0"><div style="font-weight:900">${esc(c.email||"Usuario")}</div>
- <div style="color:var(--faint);font-size:12.5px">${chatSel.kind==="directo"?"Chat directo con VOREK (tú)":"Chat de soporte"}</div></div>
- ${chatSel.kind!=="directo"?`<label style="display:flex;align-items:center;gap:9px;font-size:13px;font-weight:800;color:var(--mut)">IA de soporte
+ <div style="color:var(--faint);font-size:12.5px">${chatSel.kind==="direct"?"Chat directo con VOREK (tú)":(()=>{const t=tickets.find(x=>x.id===chatSel.ticket);return t?`🎫 Ticket #${t.id} · ${esc(t.subject||"")} · ${esc(t.platform||"")} ${esc(t.app_version||"")} · ${TST[t.status]||t.status}${t.closed_by?" · cerrado por "+(t.closed_by==="ia"?"la IA":t.closed_by==="usuario"?"el usuario":"VOREK"):""}${t.context?"<br>"+esc(t.context):""}`:"Ticket de soporte"})()}</div></div>
+ ${chatSel.ticket?(()=>{const t=tickets.find(x=>x.id===chatSel.ticket);if(!t)return"";
+   return t.status==="cerrado"?`<button class="btn small" onclick="ticketStatus('abierto')">Reabrir</button>`
+    :`<button class="btn ghost small" onclick="ticketStatus('resuelto')">Resuelto</button><button class="btn small" onclick="ticketStatus('cerrado')">Cerrar ticket</button>`})():""}
+ ${chatSel.kind!=="direct"?`<label style="display:flex;align-items:center;gap:9px;font-size:13px;font-weight:800;color:var(--mut)">IA de soporte
  <span class="switch"><input type="checkbox" ${c.ai_enabled===false?"":"checked"} onchange="setAi(this.checked)"><i></i></span></label>`:""}</div>
- <div class="msgs" id="msgs">${chatMsgs.length?chatMsgs.map(m=>{const sender=m.sender||m.remitente||"user";
-   const cls=sender==="admin"||sender==="vorek"?"me":sender==="ai"||sender==="asistente"?"ai":"them";
-   const who=cls==="me"?"Tú · VOREK":cls==="ai"?"IA de soporte":esc(c.email||"Usuario");
-   return `<div class="bub ${cls}">${m.image_url?`<img src="${esc(m.image_url)}" alt="">`:""}${esc(m.content||m.mensaje||"")}<div class="meta">${who} · ${fmtD(m.created_at)}</div></div>`}).join(""):'<div class="empty">Sin mensajes en esta conversación</div>'}</div>
- <div class="composer"><textarea id="chatInput" rows="1" placeholder="Escribe tu respuesta… (Enter envía)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"></textarea>
+ <div class="msgs" id="msgs">${msgsHtml(c)}</div>
+ <div class="composer"><textarea id="chatInput" rows="1" placeholder="Escribe tu respuesta… (Enter envía)" oninput="chatDraft=this.value" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}">${esc(chatDraft)}</textarea>
  <button class="btn" onclick="sendChat()">Enviar</button></div>`}
-async function openChat(user,kind){chatSel={user,kind};chatMsgs=[];render();
+async function openChat(user,kind,info){const known=info||chats.find(x=>x.user_id===user&&(x.kind||"support")===kind)
+  ||users.find(u=>u.id===user)||{};
+ chatSel={user,kind,email:known.email||chatSel?.email,foto:known.foto||known.avatar_url||chatSel?.foto,ai_enabled:known.ai_enabled};
+ chatMsgs=[];chatMsgsSig="";render();
  try{const data=await rpc("admin_chat_messages",{p_user:user,p_kind:kind});
- chatMsgs=Array.isArray(data)?data:(data?.messages||data?.mensajes||[])}catch(e){toast("No se pudieron cargar los mensajes")}
- const p=$("#chatPane");if(p){p.innerHTML=chatPaneHtml();const m=$("#msgs");if(m)m.scrollTop=m.scrollHeight}}
-async function sendChat(){const inp=$("#chatInput");const txt=inp.value.trim();if(!txt||!chatSel)return;inp.disabled=true;
- try{await rpc("admin_send_message",{p_user:chatSel.user,p_kind:chatSel.kind,p_content:txt});
- await openChat(chatSel.user,chatSel.kind);refreshAll()}catch(e){toast("No se pudo enviar: "+(e.message||e));inp.disabled=false}}
+  chatMsgs=Array.isArray(data)?data:(data?.messages||data?.mensajes||[]);
+  chatMsgsSig=chatMsgs.map(m=>m.id).join(",")}catch(e){toast("No se pudieron cargar los mensajes: "+(e.message||e))}
+ const p=$("#chatPane");if(p&&tab==="chats"){p.innerHTML=chatPaneHtml();const m=$("#msgs");if(m)m.scrollTop=m.scrollHeight;
+  const inp=$("#chatInput");if(inp)inp.focus()}}
+async function pollChat(){if(tab!=="chats"||!chatSel||document.hidden)return;
+ try{const data=chatSel.ticket?await rpc("admin_ticket_messages",{p_ticket:chatSel.ticket}):await rpc("admin_chat_messages",{p_user:chatSel.user,p_kind:chatSel.kind});
+  const msgs=Array.isArray(data)?data:(data?.messages||data?.mensajes||[]);
+  const sig=msgs.map(m=>m.id).join(",");
+  if(sig===chatMsgsSig)return;
+  chatMsgs=msgs;chatMsgsSig=sig;
+  const box=$("#msgs");if(!box)return;
+  const nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<140;
+  const oldTop=box.scrollTop;box.innerHTML=msgsHtml();
+  box.scrollTop=nearBottom?box.scrollHeight:oldTop}catch(e){}}
+async function sendChat(){const inp=$("#chatInput");if(!inp||!chatSel)return;
+ const txt=inp.value.trim();if(!txt)return;inp.disabled=true;
+ try{if(chatSel.ticket)await rpc("admin_ticket_reply",{p_ticket:chatSel.ticket,p_content:txt});
+  else await rpc("admin_send_message",{p_user:chatSel.user,p_kind:chatSel.kind,p_content:txt});
+  chatDraft="";inp.value="";
+  chatMsgs=[...chatMsgs,{id:"tmp"+Date.now(),sender:"admin",content:txt,created_at:new Date().toISOString()}];
+  const box=$("#msgs");if(box){box.innerHTML=msgsHtml();box.scrollTop=box.scrollHeight}
+  inp.disabled=false;inp.focus();pollChat();refreshAll()}
+ catch(e){toast("No se pudo enviar: "+(e.message||e));inp.disabled=false;inp.focus()}}
 async function setAi(on){try{await rpc("admin_set_ai",{p_user:chatSel.user,p_enabled:on});
  toast(on?"IA de soporte activada para este chat":"IA apagada: respondes tú personalmente");refreshAll()}catch(e){toast("No se pudo cambiar la IA");refreshAll()}}
-function vUsuarios(){const q=userQ.toLowerCase();const list=users.filter(u=>!q||String(u.email||"").toLowerCase().includes(q));
- return `<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+function vUsuarios(){const q=userQ.toLowerCase();
+ const plats=u=>Array.isArray(u.plataformas)?u.plataformas:[];
+ const countPlat=p=>users.filter(u=>plats(u).includes(p)).length;
+ const sinPlat=users.filter(u=>!plats(u).length).length;
+ const total=overview?.usuarios_total??users.length;
+ const list=users.filter(u=>(!q||String(u.email||"").toLowerCase().includes(q))
+   &&(userPlatform==="todos"||(userPlatform==="sin"?!plats(u).length:plats(u).includes(userPlatform))));
+ const filtro=(k,label,n)=>`<button class="tab ${userPlatform===k?"on":""}" onclick="userPlatform='${k}';render()">${label} · ${num(n)}</button>`;
+ return `<div class="grid kpis" style="margin-bottom:16px">
+ ${kpi("Usuarios en total",num(total),"+"+num(overview?.usuarios_hoy)+" en las últimas 24 h","users")}
+ ${kpi("PC · Windows",num(countPlat("pc")),"activos en 7 días","monitor","blue")}
+ ${kpi("Android",num(countPlat("movil")),"activos en 7 días","phone","green")}
+ ${kpi("Web",num(countPlat("web")),"activos en 7 días en vorek.lat","globe","violet")}
+ ${kpi("Sin actividad reciente",num(sinPlat),"sin plataforma en 7 días","eye","amber")}
+ </div>
+ <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px">
  <label class="search">${ico("eye",18)}<input placeholder="Buscar por correo…" value="${esc(userQ)}" oninput="userQ=this.value;render();const i=document.querySelector('.search input');i.focus();i.setSelectionRange(i.value.length,i.value.length)"></label>
- <span class="pill">${num(users.length)} cuentas en total</span></div>
- <div class="card"><div style="overflow-x:auto"><table><tr><th>Usuario</th><th>Dispositivos</th><th>Versión</th><th>Registrado</th><th>Última actividad</th><th></th></tr>
+ <div class="tabs">${filtro("todos","Todos",users.length)}${filtro("pc","PC",countPlat("pc"))}${filtro("movil","Android",countPlat("movil"))}${filtro("web","Web",countPlat("web"))}${filtro("sin","Sin actividad",sinPlat)}</div>
+ <span class="pill">Mostrando ${num(list.length)} de ${num(total)} cuentas</span></div>
+ <div class="card"><div style="overflow-x:auto"><table><tr><th>Usuario</th><th>Plataformas · 7 días</th><th>Dispositivos</th><th>Versión</th><th>Registrado</th><th>Última actividad</th><th></th></tr>
  ${list.map(u=>`<tr><td><div style="display:flex;gap:11px;align-items:center">${avatarHtml(u.email,u.foto||u.avatar_url,38)}<b>${esc(u.email)}</b>${u.sin_leer_directo?`<span class="badge">${u.sin_leer_directo}</span>`:""}</div></td>
+ <td>${plats(u).length?plats(u).map(p=>`<span class="chip ${p==="web"?"violet":p==="movil"?"green":"blue"}">${esc(PLAT_LABEL[p]||p)}</span>`).join(" "):'<span class="chip">—</span>'}</td>
  <td>${num(u.dispositivos)}</td><td>${u.version?`<span class="chip">${esc(u.version)}</span>`:"—"}</td>
  <td>${fmtD(u.created_at)}</td><td>${ago(u.ultima_actividad||u.last_sign_in_at)}</td>
  <td style="white-space:nowrap"><button class="btn small" onclick="writeUser('${u.id}')">Escribirle</button>
- <button class="btn ghost small" onclick="openUserChat('${u.id}','soporte')">Soporte</button></td></tr>`).join("")||'<tr><td colspan="6"><div class="empty">Ningún usuario coincide</div></td></tr>'}
+ <button class="btn ghost small" onclick="openUserChat('${u.id}','support')">Soporte</button></td></tr>`).join("")||'<tr><td colspan="7"><div class="empty">Ningún usuario coincide con ese filtro</div></td></tr>'}
  </table></div></div>`}
-async function writeUser(id){go("chats");chatKindFilter="directo";await openChat(id,"directo")}
-async function openUserChat(id,kind){go("chats");chatKindFilter=kind;await openChat(id,kind)}
+async function writeUser(id){chatKindFilter="direct";tab="chats";$("#pageTitle").textContent=TITLES.chats[0];$("#pageSub").textContent=TITLES.chats[1];renderNav();await openChat(id,"direct")}
+async function openUserChat(id,kind){chatKindFilter=kind;tab="chats";$("#pageTitle").textContent=TITLES.chats[0];$("#pageSub").textContent=TITLES.chats[1];renderNav();await openChat(id,kind)}
 function vMasVistas(){const d=overview||{};const serie=d.serie_30min||[];const max=Math.max(...serie.map(x=>x.reproducciones||0),1);
  return `<div class="card"><h3>Reproducciones · últimas 24 horas</h3><div class="hint">Cada barra es media hora</div>
  ${serie.length?`<div class="chart">${serie.map(x=>`<div class="col" title="${fmtD(x.desde)}: ${x.reproducciones}"><span class="val">${x.reproducciones||""}</span><div class="stk" style="height:${Math.max((x.reproducciones||0)/max*100,2)}%"><div class="seg-r" style="height:100%"></div></div><span class="day">${new Date(x.desde).getHours()}h</span></div>`).join("")}</div>`:'<div class="empty">Sin reproducciones en las últimas 24 horas</div>'}</div>
@@ -440,27 +802,53 @@ function vControl(){const rels=betaData?.releases||[];
  </div></div>
  <div class="card" style="margin-top:16px"><h3>Este panel</h3><div class="hint">admin.vorek.lat · mismo cerebro que VREK Admin de escritorio</div>
  <p style="color:var(--mut);line-height:1.65;font-size:14px">Todo lo que hace la app Admin está aquí: resumen en vivo, visitas con invitados, chats de soporte y directos, usuarios, más vistas, quejas con respuesta, errores, aprobación de betas a estable con nombre/descripción/obligatoria, desarrolladores, mensajes y control de versiones. Los datos vienen de las mismas funciones protegidas del servidor: solo tu cuenta de propietario puede leerlos o cambiarlos, aunque alguien conozca esta dirección.</p></div>`}
-function render(){const v=$("#view");if(!overview){v.innerHTML='<div class="card empty">Cargando tu panel…</div>';return}
- v.innerHTML={resumen:vResumen,visitas:vVisitas,chats:vChats,usuarios:vUsuarios,masvistas:vMasVistas,quejas:vQuejas,errores:vErrores,beta:vBeta,devs:vDevs,mensajes:vMensajes,control:vControl}[tab]();
- if(tab==="chats"&&chatSel){const m=$("#msgs");if(m)m.scrollTop=m.scrollHeight}}
+function render(){const v=$("#view");if(!overview){if(lastViewHtml!=="loading"){lastViewHtml="loading";v.innerHTML='<div class="card empty">Cargando tu panel…</div>'}return}
+ const html={resumen:vResumen,visitas:vVisitas,portada:vPortada,chats:vChats,usuarios:vUsuarios,masvistas:vMasVistas,quejas:vQuejas,errores:vErrores,beta:vBeta,devs:vDevs,mensajes:vMensajes,servidores:vServidores,control:vControl}[tab]();
+ if(html===lastViewHtml)return;
+ const ae=document.activeElement;
+ const focusKey=ae&&v.contains(ae)?(ae.id||ae.className||ae.tagName):null;
+ const focusVal=focusKey&&"value"in ae?ae.value:null;
+ const selStart=focusKey&&ae.selectionStart!=null?ae.selectionStart:null;
+ const winY=window.scrollY;
+ const listEl=v.querySelector(".chatlist"),listTop=listEl?listEl.scrollTop:null;
+ const msgsEl=$("#msgs"),msgsTop=msgsEl?msgsEl.scrollTop:null;
+ const msgsNear=msgsEl?(msgsEl.scrollHeight-msgsEl.scrollTop-msgsEl.clientHeight<140):false;
+ lastViewHtml=html;v.innerHTML=html;
+ if(window.scrollY!==winY)window.scrollTo({top:winY});
+ const nl=v.querySelector(".chatlist");if(nl&&listTop!=null)nl.scrollTop=listTop;
+ const nm=$("#msgs");if(nm&&msgsTop!=null)nm.scrollTop=msgsNear?nm.scrollHeight:msgsTop;
+ if(focusKey){const el=document.getElementById(focusKey)||v.querySelector("."+String(focusKey).split(" ")[0]);
+  if(el){if(focusVal!=null&&el.value!==focusVal)el.value=focusVal;el.focus();
+   if(selStart!=null&&el.setSelectionRange)try{el.setSelectionRange(selStart,selStart)}catch(e){}}}}
 async function signOut(){await sb.auth.signOut();location.reload()}
+const RECOVERY=/type=recovery/.test(location.hash);
+if(RECOVERY){document.querySelector("#login p").innerHTML="Pon tu contraseña nueva para frailin@vorek.lat.";$("#email").closest(".field").style.display="none";$("#email").required=false;$("#pass").autocomplete="new-password";$("#loginBtn").textContent="Guardar contraseña"}
 $("#loginForm").addEventListener("submit",async e=>{e.preventDefault();
+ if(RECOVERY){const btn=$("#loginBtn"),err=$("#loginErr");btn.disabled=true;btn.textContent="Guardando…";
+  const{data,error}=await sb.auth.updateUser({password:$("#pass").value});
+  if(error){err.textContent="No se pudo guardar: "+error.message;err.style.display="block";btn.disabled=false;btn.textContent="Guardar contraseña";return}
+  history.replaceState(null,"",location.pathname);await enter(data.user);return}
  const btn=$("#loginBtn"),err=$("#loginErr");btn.disabled=true;btn.textContent="Entrando…";err.style.display="none";
  const{data,error}=await sb.auth.signInWithPassword({email:$("#email").value.trim(),password:$("#pass").value});
  if(error){err.textContent="No se pudo entrar: correo o contraseña incorrectos.";err.style.display="block";btn.disabled=false;btn.textContent="Entrar al panel";return}
  await enter(data.user)});
 async function enter(user){me=user;
  try{overview=await rpc("admin_overview")}catch(e){
-  await sb.auth.signOut();const err=$("#loginErr");
-  err.textContent="Esta cuenta no es la del propietario. Solo Frailin puede entrar a este panel.";err.style.display="block";
+  const err=$("#loginErr");
+  if(e.code==="42501"||e.code==="PGRST301"||/permission denied|sin permiso|no autorizado|jwt/i.test(e.message||"")){
+   await sb.auth.signOut().catch(()=>{});
+   err.textContent="Esta cuenta no es la del propietario. Solo Frailin puede entrar a este panel.";
+  }else{
+   err.textContent="El servidor está tardando demasiado en responder. Tu sesión sigue guardada: espera unos segundos y toca Entrar otra vez.";
+  }
+  err.style.display="block";
   $("#loginBtn").disabled=false;$("#loginBtn").textContent="Entrar al panel";return}
  $("#login").style.display="none";$("#app").style.display="block";
  $("#meAvatar").textContent=(user.email||"F")[0].toUpperCase();
- go("resumen");await refreshAll();
- setInterval(()=>{if(!document.hidden)refreshAll()},30000);
- setInterval(async()=>{if(tab==="chats"&&chatSel&&!document.hidden){const inp=$("#chatInput");
-   if(inp&&document.activeElement!==inp)await openChat(chatSel.user,chatSel.kind)}},12000)}
-(async()=>{const{data}=await sb.auth.getSession();
- if(data.session?.user)await enter(data.session.user)})();
+ go("resumen");refreshAll();
+ setInterval(()=>{if(!document.hidden)refreshAll()},60000);
+ setInterval(pollChat,20000)}
+(async()=>{const{data}=await Promise.race([sb.auth.getSession(),new Promise(r=>setTimeout(()=>r({data:{session:null}}),8000))]).catch(()=>({data:{session:null}}));
+ if(data.session?.user&&!RECOVERY)await enter(data.session.user)})();
 </script>
 </body></html>
