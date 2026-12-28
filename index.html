@@ -191,8 +191,8 @@ const ico=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="n
 const NAV=[["PRINCIPAL",[["resumen","grid","Resumen"],["visitas","eye","Visitas web"],["portada","image","Portada web"],["chats","chat","Chats"],["usuarios","users","Usuarios"]]],
 ["COMUNIDAD",[["masvistas","chart","Más vistas"],["quejas","flag","Quejas"],["errores","alert","Errores"]]],
 ["SISTEMA",[["beta","rocket","Beta"],["devs","code","Desarrolladores"],["mensajes","mail","Mensajes"],["servidores","server","Servidores"],["control","sliders","Control"]]]];
-const TITLES={resumen:["Resumen","Todo VREK de un vistazo, en vivo"],visitas:["Visitas web","Quién entra a vorek.lat, registrado o invitado"],chats:["Chats","Soporte y mensajes directos con tus usuarios"],usuarios:["Usuarios","Todas las cuentas y su actividad"],masvistas:["Más vistas","Lo que más se reproduce en cada plataforma"],quejas:["Quejas e ideas","Lo que te escriben tus usuarios"],errores:["Errores","Fallos recientes de las apps"],beta:["Beta","Aprueba y publica actualizaciones a estable"],devs:["Desarrolladores","Postulaciones y betas de la comunidad"],mensajes:["Mensajes","Avisos para los desarrolladores"],control:["Control","Versiones, descargas y enlaces del ecosistema"],portada:["Portada web","Elige qué peli o serie abre el Inicio de vorek.lat"],servidores:["Servidores","Salud en vivo de todo el ecosistema VREK"]};
-let me=null,overview=null,visits=null,users=[],chats=[],betaData=null,tab="resumen",chatSel=null,chatMsgs=[],chatDraft="",chatMsgsSig="",lastOk=null,userQ="",chatKindFilter="todos",userPlatform="todos",lastViewHtml="",lastNavHtml="";
+const TITLES={resumen:["Resumen","Todo VREK de un vistazo, en vivo"],visitas:["Visitas web","Quién entra a vorek.lat, registrado o invitado"],chats:["Tickets y chats","Tickets de soporte y mensajes directos con tus usuarios"],usuarios:["Usuarios","Todas las cuentas y su actividad"],masvistas:["Más vistas","Lo que más se reproduce en cada plataforma"],quejas:["Quejas e ideas","Lo que te escriben tus usuarios"],errores:["Errores","Fallos recientes de las apps"],beta:["Beta","Aprueba y publica actualizaciones a estable"],devs:["Desarrolladores","Postulaciones y betas de la comunidad"],mensajes:["Mensajes","Avisos para los desarrolladores"],control:["Control","Versiones, descargas y enlaces del ecosistema"],portada:["Portada web","Elige qué peli o serie abre el Inicio de vorek.lat"],servidores:["Servidores","Salud en vivo de todo el ecosistema VREK"]};
+let me=null,overview=null,visits=null,users=[],chats=[],betaData=null,tab="resumen",chatSel=null,chatMsgs=[],chatDraft="",chatMsgsSig="",lastOk=null,userQ="",chatKindFilter="tickets",tickets=[],ticketStatusFilter="todos",ticketQ="",userPlatform="todos",lastViewHtml="",lastNavHtml="";
 let heroPinned=undefined,heroCandidates=[],heroQ="",heroBusy=false,heroSearched=false,health=null,healthDb=null,healthAt=0,healthBusy=false;
 const PLAT_LABEL={pc:"PC",movil:"Android",web:"Web"};
 const TYPE_LABEL={movie:"Película",tv:"Serie",anime:"Anime",novel:"Novela",wwe:"WWE"};
@@ -236,8 +236,8 @@ async function refreshAll(manual){if(refreshing&&!manual)return;refreshing=true;
  // Solo lo que la pestaña visible necesita; lo pesado (usuarios, portada,
  // salud) se cachea 5 min. Antes eran 6 RPC cada 60 s miraras lo que miraras.
  const needUsers=manual||tab==="usuarios"||tab==="resumen"||Date.now()-lastUsersAt>300000;
- const[ov,vi,us,ch]=await Promise.all([rpc("admin_overview"),rpc("admin_web_visits").catch(()=>null),needUsers?rpc("admin_users_list").catch(()=>null):Promise.resolve(null),rpc("admin_chats").catch(()=>[])]);
- overview=ov;visits=vi;if(us!=null){users=Array.isArray(us)?us:(us?.usuarios||[]);lastUsersAt=Date.now()}chats=Array.isArray(ch)?ch:(ch?.chats||[]);
+ const[ov,vi,us,ch,tk]=await Promise.all([rpc("admin_overview"),rpc("admin_web_visits").catch(()=>null),needUsers?rpc("admin_users_list").catch(()=>null):Promise.resolve(null),rpc("admin_chats").catch(()=>[]),rpc("admin_tickets").catch(()=>[])]);
+ overview=ov;visits=vi;if(us!=null){users=Array.isArray(us)?us:(us?.usuarios||[]);lastUsersAt=Date.now()}chats=Array.isArray(ch)?ch:(ch?.chats||[]);tickets=Array.isArray(tk)?tk:[];
  if(manual||tab==="portada"||Date.now()-lastHeroAt>300000){lastHeroAt=Date.now();rpc("web_home_hero").then(h=>{heroPinned=h||null;if(tab==="portada")render()}).catch(()=>{})}
  if(manual||tab==="servidores"||Date.now()-lastHealthAt>300000){lastHealthAt=Date.now();rpc("admin_server_health").then(h=>{healthDb=h;if(tab==="servidores"||tab==="resumen")render()}).catch(()=>{})}
  if(tab==="servidores"&&Date.now()-healthAt>45000)runHealth();
@@ -508,15 +508,44 @@ function chatRow(c){const kind=c.kind||c.tipo||"support";const unread=c.sin_leer
  <span class="t" style="display:block;font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.email||"Usuario")} ${c.priority?'<span class="chip amber">prioridad</span>':""}</span>
  <span class="s" style="display:block;color:var(--faint);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${kind==="direct"?"Chat directo con VOREK":"Soporte"} · ${esc(c.ultimo||c.last_message||"")} ${c.ultima_actividad?"· "+ago(c.ultima_actividad):""}</span></span>
  ${unread?`<span class="badge">${unread}</span>`:""}</button>`}
-function vChats(){let list=chats.filter(c=>chatKindFilter==="todos"||(c.kind||"support")===chatKindFilter);
- if(chatSel&&(chatKindFilter==="todos"||chatKindFilter===chatSel.kind)
-   &&!list.some(c=>c.user_id===chatSel.user&&(c.kind||"support")===chatSel.kind))
-  list=[{user_id:chatSel.user,kind:chatSel.kind,email:chatSel.email,foto:chatSel.foto,ultimo:"Conversación nueva"},...list];
- return `<div class="tabs" style="margin-bottom:14px">
- ${[["todos","Todos"],["support","Soporte"],["direct","Directo con VOREK"]].map(([k,l])=>`<button class="tab ${chatKindFilter===k?"on":""}" onclick="chatKindFilter='${k}';render()">${l}</button>`).join("")}</div>
+const TST={abierto:"Abierto",en_curso:"En curso",resuelto:"Resuelto",cerrado:"Cerrado"};
+const tChip=t=>`<span class="chip ${t.status==="cerrado"?"":t.status==="resuelto"?"green":t.status==="en_curso"?"amber":"red"}">🎫 #${t.id} · ${TST[t.status]||t.status}</span>${t.priority==="alta"?' <span class="chip amber">prioridad alta</span>':""}${t.closed_by?` <span class="chip">cerrado por ${t.closed_by==="ia"?"la IA":t.closed_by==="usuario"?"el usuario":"VOREK"}</span>`:""}`;
+function ticketRow(t){const unread=t.sin_leer||0;
+ return `<button class="chatitem ${chatSel&&chatSel.ticket===t.id?"on":""}" onclick="openTicket(${t.id})">
+ ${avatarHtml(t.email,t.foto,44)}<span class="grow" style="min-width:0;text-align:left">
+ <span class="t" style="display:block;font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">#${t.id} · ${esc(t.subject||"Soporte")} ${t.priority_user?'<span class="chip amber">prioridad</span>':""}</span>
+ <span class="s" style="display:block;color:var(--faint);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.email||"Usuario")} · ${esc(t.platform||"")} ${esc(t.app_version||"")} · ${TST[t.status]||t.status} · ${esc(t.ultimo||"")}</span></span>
+ ${unread?`<span class="badge">${unread}</span>`:""}</button>`}
+function vChats(){
+ const tabs=[["tickets","🎫 Tickets"],["direct","Directo con VOREK"]].map(([k,l])=>`<button class="tab ${chatKindFilter===k?"on":""}" onclick="chatKindFilter='${k}';render()">${l}</button>`).join("");
+ if(chatKindFilter==="tickets"){
+  const q=ticketQ.toLowerCase();
+  const list=tickets.filter(t=>(ticketStatusFilter==="todos"||t.status===ticketStatusFilter)&&(!q||String(t.id).includes(q)||(t.email||"").toLowerCase().includes(q)||(t.subject||"").toLowerCase().includes(q)));
+  const filt=[["todos","Todos"],["abierto","Abiertos"],["en_curso","En curso"],["resuelto","Resueltos"],["cerrado","Cerrados"]].map(([k,l])=>`<button class="tab ${ticketStatusFilter===k?"on":""}" onclick="ticketStatusFilter='${k}';render()">${l} · ${k==="todos"?tickets.length:tickets.filter(t=>t.status===k).length}</button>`).join("");
+  return `<div class="tabs" style="margin-bottom:12px">${tabs}</div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
+  <label class="search"><input placeholder="Buscar ticket, correo o asunto…" value="${esc(ticketQ)}" oninput="ticketQ=this.value;render();const i=document.querySelector('.search input');i.focus();i.setSelectionRange(i.value.length,i.value.length)"></label>
+  <div class="tabs">${filt}</div></div>
+  <div class="chatwrap"><div class="card chatlist">${list.length?list.map(ticketRow).join(""):'<div class="empty">Sin tickets con ese filtro</div>'}</div>
+  <div class="card chatpane" id="chatPane">${chatSel&&chatSel.ticket?chatPaneHtml():'<div class="empty" style="margin:auto">Elige un ticket para leerlo y responder 🎫</div>'}</div></div>`;}
+ let list=chats.filter(c=>(c.kind||"support")==="direct");
+ return `<div class="tabs" style="margin-bottom:14px">${tabs}</div>
  <div class="chatwrap"><div class="card chatlist">${list.length?list.map(chatRow).join(""):'<div class="empty">Sin conversaciones todavía</div>'}</div>
- <div class="card chatpane" id="chatPane">${chatSel?chatPaneHtml():'<div class="empty" style="margin:auto">Elige una conversación para leerla y responder 💬</div>'}</div></div>`}
-
+ <div class="card chatpane" id="chatPane">${chatSel&&!chatSel.ticket?chatPaneHtml():'<div class="empty" style="margin:auto">Elige una conversación para leerla y responder 💬</div>'}</div></div>`}
+async function openTicket(id){const t=tickets.find(x=>x.id===id)||{};
+ chatSel={user:t.user_id,kind:"support",ticket:id,email:t.email,foto:t.foto,ai_enabled:t.ai_enabled};
+ chatMsgs=[];chatMsgsSig="";render();
+ try{const data=await rpc("admin_ticket_messages",{p_ticket:id});
+  chatMsgs=Array.isArray(data)?data:[];chatMsgsSig=chatMsgs.map(m=>m.id).join(",");
+  const tk=tickets.find(x=>x.id===id);if(tk)tk.sin_leer=0;
+ }catch(e){toast("No se pudieron cargar los mensajes: "+(e.message||e))}
+ const p=$("#chatPane");if(p&&tab==="chats"){p.innerHTML=chatPaneHtml();const m=$("#msgs");if(m)m.scrollTop=m.scrollHeight}}
+async function ticketStatus(st){if(!chatSel?.ticket)return;
+ try{const data=await rpc("support_ticket_set_status",{p_status:st,p_ticket:chatSel.ticket});
+  const i=tickets.findIndex(t=>t.id===chatSel.ticket);if(i>=0)tickets[i]={...tickets[i],...data};
+  toast(st==="cerrado"?"Ticket cerrado 🎫":st==="resuelto"?"Ticket resuelto ✅":"Ticket reabierto 🎫");
+  await openTicket(chatSel.ticket);refreshAll();
+ }catch(e){toast("No se pudo cambiar el ticket: "+(e.message||e))}}
 function mdFormat(t){const inline=s=>esc(s).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener" style="color:#ff6b74;font-weight:800">$1</a>').replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/(^|[^*])\*([^*\n]+)\*/g,"$1<em>$2</em>");
  let h="",list=null;const close=()=>{if(list){h+="</"+list+">";list=null}};
  for(const raw of String(t??"").split(/\n/)){const line=raw.trim();
@@ -533,14 +562,17 @@ function admActionsHtml(a){if(!a)return"";const b=Array.isArray(a.buttons)?a.but
  return h}
 
 function msgsHtml(c){return chatMsgs.length?chatMsgs.map(m=>{const sender=m.sender||m.remitente||"user";
-   const cls=sender==="admin"||sender==="vorek"?"me":sender==="ai"||sender==="asistente"?"ai":"them";
+   const cls=sender==="system"?"ai":sender==="admin"||sender==="vorek"?"me":sender==="ai"||sender==="asistente"?"ai":"them";
    const who=cls==="me"?"Tú · VOREK":cls==="ai"?"IA de soporte":esc((c||chatSel||{}).email||"Usuario");
    return `<div class="bub ${cls}">${m.image_url?`<img src="${esc(m.image_url)}" alt="">`:""}${mdFormat(m.content||m.mensaje||"")}${admActionsHtml(m.actions)}<div class="meta">${who} · ${fmtD(m.created_at)}</div></div>`}).join("")
    :'<div class="empty">Sin mensajes todavía. Escríbele el primer mensaje abajo 👇</div>'}
 function chatPaneHtml(){const c=chats.find(x=>x.user_id===chatSel.user&&(x.kind||"support")===chatSel.kind)||chatSel;
  return `<div class="chathead">${avatarHtml(c.email,c.foto||c.avatar_url,44)}
  <div class="grow" style="flex:1;min-width:0"><div style="font-weight:900">${esc(c.email||"Usuario")}</div>
- <div style="color:var(--faint);font-size:12.5px">${chatSel.kind==="direct"?"Chat directo con VOREK (tú)":"Chat de soporte"}</div></div>
+ <div style="color:var(--faint);font-size:12.5px">${chatSel.kind==="direct"?"Chat directo con VOREK (tú)":(()=>{const t=tickets.find(x=>x.id===chatSel.ticket);return t?`🎫 Ticket #${t.id} · ${esc(t.subject||"")} · ${esc(t.platform||"")} ${esc(t.app_version||"")} · ${TST[t.status]||t.status}${t.closed_by?" · cerrado por "+(t.closed_by==="ia"?"la IA":t.closed_by==="usuario"?"el usuario":"VOREK"):""}${t.context?"<br>"+esc(t.context):""}`:"Ticket de soporte"})()}</div></div>
+ ${chatSel.ticket?(()=>{const t=tickets.find(x=>x.id===chatSel.ticket);if(!t)return"";
+   return t.status==="cerrado"?`<button class="btn small" onclick="ticketStatus('abierto')">Reabrir</button>`
+    :`<button class="btn ghost small" onclick="ticketStatus('resuelto')">Resuelto</button><button class="btn small" onclick="ticketStatus('cerrado')">Cerrar ticket</button>`})():""}
  ${chatSel.kind!=="direct"?`<label style="display:flex;align-items:center;gap:9px;font-size:13px;font-weight:800;color:var(--mut)">IA de soporte
  <span class="switch"><input type="checkbox" ${c.ai_enabled===false?"":"checked"} onchange="setAi(this.checked)"><i></i></span></label>`:""}</div>
  <div class="msgs" id="msgs">${msgsHtml(c)}</div>
@@ -556,7 +588,7 @@ async function openChat(user,kind,info){const known=info||chats.find(x=>x.user_i
  const p=$("#chatPane");if(p&&tab==="chats"){p.innerHTML=chatPaneHtml();const m=$("#msgs");if(m)m.scrollTop=m.scrollHeight;
   const inp=$("#chatInput");if(inp)inp.focus()}}
 async function pollChat(){if(tab!=="chats"||!chatSel||document.hidden)return;
- try{const data=await rpc("admin_chat_messages",{p_user:chatSel.user,p_kind:chatSel.kind});
+ try{const data=chatSel.ticket?await rpc("admin_ticket_messages",{p_ticket:chatSel.ticket}):await rpc("admin_chat_messages",{p_user:chatSel.user,p_kind:chatSel.kind});
   const msgs=Array.isArray(data)?data:(data?.messages||data?.mensajes||[]);
   const sig=msgs.map(m=>m.id).join(",");
   if(sig===chatMsgsSig)return;
@@ -567,7 +599,8 @@ async function pollChat(){if(tab!=="chats"||!chatSel||document.hidden)return;
   box.scrollTop=nearBottom?box.scrollHeight:oldTop}catch(e){}}
 async function sendChat(){const inp=$("#chatInput");if(!inp||!chatSel)return;
  const txt=inp.value.trim();if(!txt)return;inp.disabled=true;
- try{await rpc("admin_send_message",{p_user:chatSel.user,p_kind:chatSel.kind,p_content:txt});
+ try{if(chatSel.ticket)await rpc("admin_ticket_reply",{p_ticket:chatSel.ticket,p_content:txt});
+  else await rpc("admin_send_message",{p_user:chatSel.user,p_kind:chatSel.kind,p_content:txt});
   chatDraft="";inp.value="";
   chatMsgs=[...chatMsgs,{id:"tmp"+Date.now(),sender:"admin",content:txt,created_at:new Date().toISOString()}];
   const box=$("#msgs");if(box){box.innerHTML=msgsHtml();box.scrollTop=box.scrollHeight}
