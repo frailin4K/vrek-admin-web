@@ -220,10 +220,14 @@ async function freshSession(){const{data}=await sb.auth.getSession();const s=dat
   return r.session}
  return s}
 async function rpc(name,args={}){
- let{data,error}=await sb.rpc(name,args);
+ const call=async()=>{const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),15000);
+  try{return await sb.rpc(name,args).abortSignal(ctrl.signal)}
+  catch(e){return{data:null,error:{code:"timeout",message:"El servidor está tardando demasiado. Espera unos segundos y reintenta."}}}
+  finally{clearTimeout(to)}};
+ let{data,error}=await call();
  if(error&&(error.code==="42501"||error.code==="PGRST301"||/permission denied|jwt/i.test(error.message||""))){
   const s=await freshSession();
-  if(s){const retry=await sb.rpc(name,args);data=retry.data;error=retry.error}
+  if(s){const retry=await call();data=retry.data;error=retry.error}
   if(error&&!s)throw new Error("tu sesión venció: cierra sesión y vuelve a entrar al panel")}
  if(error)throw error;return data}
 async function refreshAll(manual){try{
@@ -232,7 +236,7 @@ async function refreshAll(manual){try{
  rpc("web_home_hero").then(h=>{heroPinned=h||null;if(tab==="portada")render()}).catch(()=>{});
  rpc("admin_server_health").then(h=>{healthDb=h;if(tab==="servidores"||tab==="resumen")render()}).catch(()=>{});
  if(tab==="servidores"&&Date.now()-healthAt>45000)runHealth();
- await fetchBeta();lastOk=new Date();setLive(true);renderNav();render();
+ fetchBeta().then(()=>{renderNav();render()}).catch(()=>{});lastOk=new Date();setLive(true);renderNav();render();
  if(manual)toast("Datos actualizados 💛");
 }catch(e){setLive(false);if(manual)toast("No se pudo actualizar: "+(e.message||e))}}
 async function fetchBeta(){try{const get=async p=>{const{data}=await sb.from(p.split("?")[0]).select("*");return data||[]};
@@ -244,7 +248,7 @@ async function fetchBeta(){try{const get=async p=>{const{data}=await sb.from(p.s
  betaData={releases,applications,submissions,messages}}catch(e){betaData=betaData||{releases:[],applications:[],submissions:[],messages:[]}}}
 function setLive(ok){for(const id of["liveDot","liveDot2"])$( "#"+id).className="dot"+(ok?"":" off");
  $("#liveTxt").textContent=ok?"En vivo":"Sin conexión";
- $("#liveSub").textContent=lastOk?("Actualizado "+ago(lastOk)+" · cada 30 s"):"Datos cada 30 segundos";
+ $("#liveSub").textContent=lastOk?("Actualizado "+ago(lastOk)+" · cada 60 s"):"Datos cada 60 segundos";
  const on=visits?.en_linea??overview?.web_en_linea??0;$("#onlinePill").textContent=num(on)+" en la web ahora"}
 const kpi=(label,val,delta,icon,cls="")=>`<div class="card kpi ${cls}"><div class="label">${label}<span class="ico">${ico(icon,18)}</span></div><div class="num">${val}</div><div class="delta">${delta}</div></div>`;
 const avatarHtml=(email,foto,size=38)=>{const f=String(foto||"");const ok=/^(https?:|data:image\/)/.test(f);
@@ -762,15 +766,21 @@ $("#loginForm").addEventListener("submit",async e=>{e.preventDefault();
  await enter(data.user)});
 async function enter(user){me=user;
  try{overview=await rpc("admin_overview")}catch(e){
-  await sb.auth.signOut();const err=$("#loginErr");
-  err.textContent="Esta cuenta no es la del propietario. Solo Frailin puede entrar a este panel.";err.style.display="block";
+  const err=$("#loginErr");
+  if(e.code==="42501"||e.code==="PGRST301"||/permission denied|sin permiso|jwt/i.test(e.message||"")){
+   await sb.auth.signOut().catch(()=>{});
+   err.textContent="Esta cuenta no es la del propietario. Solo Frailin puede entrar a este panel.";
+  }else{
+   err.textContent="El servidor está tardando demasiado en responder. Tu sesión sigue guardada: espera unos segundos y toca Entrar otra vez.";
+  }
+  err.style.display="block";
   $("#loginBtn").disabled=false;$("#loginBtn").textContent="Entrar al panel";return}
  $("#login").style.display="none";$("#app").style.display="block";
  $("#meAvatar").textContent=(user.email||"F")[0].toUpperCase();
- go("resumen");await refreshAll();
- setInterval(()=>{if(!document.hidden)refreshAll()},30000);
- setInterval(pollChat,12000)}
-(async()=>{const{data}=await sb.auth.getSession();
+ go("resumen");refreshAll();
+ setInterval(()=>{if(!document.hidden)refreshAll()},60000);
+ setInterval(pollChat,20000)}
+(async()=>{const{data}=await Promise.race([sb.auth.getSession(),new Promise(r=>setTimeout(()=>r({data:{session:null}}),8000))]).catch(()=>({data:{session:null}}));
  if(data.session?.user)await enter(data.session.user)})();
 </script>
 </body></html>
