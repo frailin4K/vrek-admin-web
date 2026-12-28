@@ -231,15 +231,19 @@ async function rpc(name,args={}){
   if(error&&!s)throw new Error("tu sesión venció: cierra sesión y vuelve a entrar al panel")}
  if(error)throw error;return data}
 let lastBetaAt=0;
-async function refreshAll(manual){try{
- const[ov,vi,us,ch]=await Promise.all([rpc("admin_overview"),rpc("admin_web_visits").catch(()=>null),rpc("admin_users_list").catch(()=>[]),rpc("admin_chats").catch(()=>[])]);
- overview=ov;visits=vi;users=Array.isArray(us)?us:(us?.usuarios||[]);chats=Array.isArray(ch)?ch:(ch?.chats||[]);
- rpc("web_home_hero").then(h=>{heroPinned=h||null;if(tab==="portada")render()}).catch(()=>{});
- rpc("admin_server_health").then(h=>{healthDb=h;if(tab==="servidores"||tab==="resumen")render()}).catch(()=>{});
+let lastUsersAt=0,lastHeroAt=0,lastHealthAt=0,refreshing=false;
+async function refreshAll(manual){if(refreshing&&!manual)return;refreshing=true;try{
+ // Solo lo que la pestaña visible necesita; lo pesado (usuarios, portada,
+ // salud) se cachea 5 min. Antes eran 6 RPC cada 60 s miraras lo que miraras.
+ const needUsers=manual||tab==="usuarios"||tab==="resumen"||Date.now()-lastUsersAt>300000;
+ const[ov,vi,us,ch]=await Promise.all([rpc("admin_overview"),rpc("admin_web_visits").catch(()=>null),needUsers?rpc("admin_users_list").catch(()=>null):Promise.resolve(null),rpc("admin_chats").catch(()=>[])]);
+ overview=ov;visits=vi;if(us!=null){users=Array.isArray(us)?us:(us?.usuarios||[]);lastUsersAt=Date.now()}chats=Array.isArray(ch)?ch:(ch?.chats||[]);
+ if(manual||tab==="portada"||Date.now()-lastHeroAt>300000){lastHeroAt=Date.now();rpc("web_home_hero").then(h=>{heroPinned=h||null;if(tab==="portada")render()}).catch(()=>{})}
+ if(manual||tab==="servidores"||Date.now()-lastHealthAt>300000){lastHealthAt=Date.now();rpc("admin_server_health").then(h=>{healthDb=h;if(tab==="servidores"||tab==="resumen")render()}).catch(()=>{})}
  if(tab==="servidores"&&Date.now()-healthAt>45000)runHealth();
  if(manual||tab==="beta"||tab==="desarrolladores"||Date.now()-lastBetaAt>300000){lastBetaAt=Date.now();fetchBeta().then(()=>{renderNav();render()}).catch(()=>{})}lastOk=new Date();setLive(true);renderNav();render();
  if(manual)toast("Datos actualizados 💛");
-}catch(e){setLive(false);if(manual)toast("No se pudo actualizar: "+(e.message||e))}}
+}catch(e){setLive(false);if(manual)toast("No se pudo actualizar: "+(e.message||e))}finally{refreshing=false}}
 async function fetchBeta(){try{const get=async p=>{const{data}=await sb.from(p.split("?")[0]).select("*");return data||[]};
  const[releases,applications,submissions,messages]=await Promise.all([
   sb.from("releases").select("*").order("target").then(r=>r.data||[]),
