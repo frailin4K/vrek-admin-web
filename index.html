@@ -517,7 +517,7 @@ function vChats(){let list=chats.filter(c=>chatKindFilter==="todos"||(c.kind||"s
  <div class="chatwrap"><div class="card chatlist">${list.length?list.map(chatRow).join(""):'<div class="empty">Sin conversaciones todavía</div>'}</div>
  <div class="card chatpane" id="chatPane">${chatSel?chatPaneHtml():'<div class="empty" style="margin:auto">Elige una conversación para leerla y responder 💬</div>'}</div></div>`}
 
-function mdFormat(t){const inline=s=>esc(s).replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/(^|[^*])\*([^*\n]+)\*/g,"$1<em>$2</em>");
+function mdFormat(t){const inline=s=>esc(s).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener" style="color:#ff6b74;font-weight:800">$1</a>').replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/(^|[^*])\*([^*\n]+)\*/g,"$1<em>$2</em>");
  let h="",list=null;const close=()=>{if(list){h+="</"+list+">";list=null}};
  for(const raw of String(t??"").split(/\n/)){const line=raw.trim();
   const num=line.match(/^\d+[.)]\s+(.*)/),bul=line.match(/^[-•]\s+(.*)/);
