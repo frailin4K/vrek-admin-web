@@ -819,7 +819,11 @@ function exportMembersCsv(){const rows=[["correo","nivel","vigente","expira","or
  const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(",")).join("\n");
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));a.download="vrek-membresias.csv";a.click();URL.revokeObjectURL(a.href)}
 function vMembresias(){if(!memberships)return '<div class="card empty">Cargando membresías…</div>';
- const all=memberships.members||[],ev=memberships.events||[];
+ const all=memberships.members||[],evAll=memberships.events||[];
+ const isTestEv=e=>e.is_test===true||/example\.|@example|prueba|test/i.test(String(e.email||""));
+ const ev=evAll.filter(e=>!isTestEv(e));
+ const ad=memberships.adsterra||{};const adOk=!!ad.actualizado;const adRev=adOk?(parseFloat(ad.ingreso)||0):0;
+ const kofiTotal=ev.filter(e=>!/cancel|refund|chargeback/i.test(e.type||"")).reduce((a,e)=>a+(parseFloat(e.amount)||0),0);
  const vig=all.filter(m=>m.vigente);
  const cnt=t=>vig.filter(m=>m.tier===t).length;
  const ingreso=vig.reduce((a,m)=>a+(TIER[m.tier]?.[1]||0),0);
@@ -852,13 +856,13 @@ function vMembresias(){if(!memberships)return '<div class="card empty">Cargando 
 
  <div class="grid cols2" style="margin-top:16px">
  <div class="card"><h3>Ingresos</h3><div class="hint">Ko-fi registrado por webhook + Adsterra manual (no hay API conectada)</div>
- <div class="row"><div class="grow"><div class="t">Ko-fi cobrado</div><div class="s">${num(ev.length)} eventos</div></div><span class="chip green">US$${ev.reduce((a,e)=>a+(parseFloat(e.amount)||0),0).toFixed(2)}</span></div>
- <div class="row"><div class="grow"><div class="t">Anuncios Adsterra</div><div class="s">${num(memberships.adsterra?.impresiones)} impresiones · ${num(memberships.adsterra?.clics)} clics${memberships.adsterra?.actualizado?" · "+ago(memberships.adsterra.actualizado):""}</div></div><span class="chip green">US$${(parseFloat(memberships.adsterra?.ingreso)||0).toFixed(2)}</span></div>
- <div class="row"><div class="grow"><div class="t">Total registrado</div></div><span class="chip red">US$${(ev.reduce((a,e)=>a+(parseFloat(e.amount)||0),0)+(parseFloat(memberships.adsterra?.ingreso)||0)).toFixed(2)}</span></div>
+ <div class="row"><div class="grow"><div class="t">Ko-fi cobrado</div><div class="s">${num(ev.length)} eventos reales${evAll.length>ev.length?" · "+num(evAll.length-ev.length)+" de prueba excluidos":""}</div></div><span class="chip green">US$${kofiTotal.toFixed(2)}</span></div>
+ <div class="row"><div class="grow"><div class="t">Anuncios Adsterra</div><div class="s">${adOk?num(ad.impresiones)+" impresiones · "+num(ad.clics)+" clics · manual · actualizado "+fmtD(ad.actualizado)+" ("+ago(ad.actualizado)+")":"Sin conectar: no hay API de Adsterra. Escribe los datos del panel abajo y guarda; hasta entonces no se muestra ningún cero."}</div></div>${adOk?`<span class="chip green">US$${adRev.toFixed(2)}</span>`:'<span class="chip">Sin conectar</span>'}</div>
+ <div class="row"><div class="grow"><div class="t">Total real registrado</div><div class="s">Ko-fi real${adOk?" + Adsterra manual":" · Adsterra sin conectar, no suma"}</div></div><span class="chip red">US$${(kofiTotal+adRev).toFixed(2)}</span></div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
- <input id="adImp" type="number" placeholder="Impresiones" value="${esc(memberships.adsterra?.impresiones||"")}" style="flex:1;min-width:110px">
- <input id="adClicks" type="number" placeholder="Clics" value="${esc(memberships.adsterra?.clics||"")}" style="flex:1;min-width:90px">
- <input id="adRev" type="number" step="0.01" placeholder="Ingreso US$" value="${esc(memberships.adsterra?.ingreso||"")}" style="flex:1;min-width:110px">
+ <input id="adImp" type="number" placeholder="Impresiones" value="${adOk?esc(ad.impresiones??""):""}" style="flex:1;min-width:110px">
+ <input id="adClicks" type="number" placeholder="Clics" value="${adOk?esc(ad.clics??""):""}" style="flex:1;min-width:90px">
+ <input id="adRev" type="number" step="0.01" placeholder="Ingreso US$" value="${adOk?esc(ad.ingreso??""):""}" style="flex:1;min-width:110px">
  <button class="btn small" onclick="saveAdsterra()">Guardar stats</button>
  <a class="btn ghost small" href="https://beta.publishers.adsterra.com/websites" target="_blank" rel="noopener">Panel Adsterra</a></div></div>
  <div class="card"><h3>Avisos</h3><div class="hint">Pagos, cancelaciones y vencimientos próximos</div>
@@ -878,8 +882,8 @@ function vMembresias(){if(!memberships)return '<div class="card empty">Cargando 
  <div class="card"><h3>Votos VREK Pro</h3><div class="hint">Qué función quieren después</div>
  ${(memberships.votes||[]).length?memberships.votes.map(v=>`<div class="row"><div class="grow"><div class="t">${esc(v.choice)}</div></div><span class="chip red">${num(v.votos)} votos</span></div>`).join(""):'<div class="empty">Sin votos todavía</div>'}
  ${(memberships.votes_detail||[]).slice(0,10).map(v=>`<div class="row"><div class="grow"><div class="s">${esc(v.email)} votó ${esc(v.choice)} · ${ago(v.updated_at)}</div></div></div>`).join("")}</div></div>
- <div class="card" style="margin-top:16px"><h3>Eventos Ko-fi</h3><div class="hint">Últimos ${num(ev.length)} avisos recibidos de Ko-fi (pagos, renovaciones, cancelaciones)</div>
- ${ev.length?ev.map(e=>`<div class="row"><div class="grow"><div class="t">${esc(e.type||"evento")} ${e.tier?`<span class="chip">${esc(TIER[e.tier]?.[0]||e.tier)}</span>`:""} ${e.amount?`<span class="chip green">US$${esc(e.amount)}</span>`:""}</div>
+ <div class="card" style="margin-top:16px"><h3>Eventos Ko-fi</h3><div class="hint">Últimos ${num(evAll.length)} avisos recibidos de Ko-fi (pagos, renovaciones, cancelaciones)</div>
+ ${evAll.length?evAll.map(e=>`<div class="row"><div class="grow"><div class="t">${esc(e.type||"evento")} ${e.tier?`<span class="chip">${esc(TIER[e.tier]?.[0]||e.tier)}</span>`:""} ${e.amount?`<span class="chip green">US$${esc(e.amount)}</span>`:""} ${isTestEv(e)?'<span class="chip">prueba · no suma</span>':""}</div>
  <div class="s">${esc(e.email||"")} · ${fmtD(e.processed_at)}${e.transaction_id?" · tx "+esc(e.transaction_id):""}</div></div></div>`).join(""):'<div class="empty">Sin eventos todavía</div>'}</div>`}
 function render(){const v=$("#view");if(!overview){if(lastViewHtml!=="loading"){lastViewHtml="loading";v.innerHTML='<div class="card empty">Cargando tu panel…</div>'}return}
  const html={resumen:vResumen,visitas:vVisitas,portada:vPortada,chats:vChats,usuarios:vUsuarios,masvistas:vMasVistas,quejas:vQuejas,errores:vErrores,beta:vBeta,devs:vDevs,mensajes:vMensajes,servidores:vServidores,control:vControl,membresias:vMembresias}[tab]();
