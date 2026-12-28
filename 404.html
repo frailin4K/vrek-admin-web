@@ -809,6 +809,15 @@ function vControl(){const rels=betaData?.releases||[];
 const TIER={plus:["VREK+",1,"red"],fan:["VREK Fan",3,"blue"],pro:["VREK Pro",5,"amber"]};
 async function setMembership(email,tier,active,days=35){try{await rpc("admin_set_membership",{p_email:email,p_tier:tier,p_active:active,p_days:days});toast(active?"Membresía activada 💛":"Membresía quitada");memberships=await rpc("admin_memberships");lastViewHtml="";render()}catch(e){toast("No se pudo: "+(e.message||e))}}
 async function manualMembership(){const email=$("#memEmail").value.trim(),tier=$("#memTier").value,days=parseInt($("#memDays").value)||35;if(!email)return toast("Escribe el correo");await setMembership(email,tier,true,days)}
+
+async function reloadMembers(){memberships=await rpc("admin_memberships");lastViewHtml="";render()}
+async function createCode(){try{await rpc("admin_create_code",{p_code:$("#codeTxt").value,p_tier:$("#codeTier").value,p_days:parseInt($("#codeDays").value)||35,p_max_uses:parseInt($("#codeUses").value)||1});toast("Código creado 💛");reloadMembers()}catch(e){toast("No se pudo: "+(e.message||e))}}
+async function deleteCode(c){try{await rpc("admin_delete_code",{p_code:c});toast("Código desactivado");reloadMembers()}catch(e){toast(e.message||e)}}
+async function editCredit(email,cur){const n=prompt("Nombre en créditos de apoyo para "+email,cur||"");if(n===null)return;try{await rpc("admin_set_credit",{p_email:email,p_name:n});toast("Crédito guardado 💛");reloadMembers()}catch(e){toast(e.message||e)}}
+async function saveAdsterra(){try{await rpc("admin_save_adsterra",{p_data:{impresiones:parseInt($("#adImp").value)||0,clics:parseInt($("#adClicks").value)||0,ingreso:parseFloat($("#adRev").value)||0,actualizado:new Date().toISOString()}});toast("Stats Adsterra guardadas 💛");reloadMembers()}catch(e){toast(e.message||e)}}
+function exportMembersCsv(){const rows=[["correo","nivel","vigente","expira","origen","pagador","reclamada","transaccion","nombre_creditos"],...(memberships.members||[]).map(m=>[m.email,m.tier,m.vigente?"si":"no",m.expires_at||"",m.source||"",m.payer_email||"",m.claimed?"si":"no",m.kofi_transaction_id||"",m.display_name||""])];
+ const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(",")).join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));a.download="vrek-membresias.csv";a.click();URL.revokeObjectURL(a.href)}
 function vMembresias(){if(!memberships)return '<div class="card empty">Cargando membresías…</div>';
  const all=memberships.members||[],ev=memberships.events||[];
  const vig=all.filter(m=>m.vigente);
@@ -822,7 +831,7 @@ function vMembresias(){if(!memberships)return '<div class="card empty">Cargando 
  ${kpi("VREK Pro vigentes",num(cnt("pro")),"US$5/mes cada uno","rocket","amber")}
  ${kpi("Ingreso estimado", "US$"+ingreso.toLocaleString("es-DO"),"al mes si todos renuevan · antes de comisiones","chart","green")}
  </div>
- <div class="card" style="margin-top:16px"><h3>Activar o cambiar manualmente</h3><div class="hint">Solo tú, como admin. Úsalo si alguien pagó y no se activó, o para regalar una membresía.</div>
+ <div class="card" style="margin-top:16px"><h3>Regalar / activar / cambiar manualmente</h3><div class="hint">Solo tú, como admin. Úsalo si alguien pagó y no se activó, o para regalar una membresía.</div>
  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
  <input id="memEmail" type="email" placeholder="correo de la cuenta VREK" style="flex:2;min-width:220px">
  <select id="memTier" style="flex:1;min-width:130px"><option value="plus">VREK+ · US$1</option><option value="fan">VREK Fan · US$3</option><option value="pro">VREK Pro · US$5</option></select>
@@ -836,9 +845,39 @@ function vMembresias(){if(!memberships)return '<div class="card empty">Cargando 
  ${rows.length?rows.map(m=>{const t=TIER[m.tier]||[m.tier,0,""];return `<div class="row">${avatarHtml(m.email)}<div class="grow">
  <div class="t">${esc(m.display_name||m.email)} <span class="chip ${t[2]}">${esc(t[0])}</span> <span class="chip ${m.vigente?"green":""}">${m.vigente?"vigente":"vencida/inactiva"}</span>${m.claimed?' <span class="chip violet">reclamada</span>':""}</div>
  <div class="s">${esc(m.email)}${m.payer_email&&m.payer_email!==m.email?" · pagó: "+esc(m.payer_email):""} · origen: ${esc(m.source||"ko-fi")} · expira ${fmtD(m.expires_at)} · actualizado ${ago(m.updated_at)}${m.kofi_transaction_id?" · tx "+esc(m.kofi_transaction_id):""}</div></div>
+ <button class="btn ghost small" onclick="editCredit('${esc(m.email)}','${esc(m.display_name||"")}')">Crédito</button>
  <select onchange="if(this.value)setMembership('${esc(m.email)}',this.value,true)" title="Cambiar nivel"><option value="">Nivel…</option><option value="plus">VREK+</option><option value="fan">Fan</option><option value="pro">Pro</option></select>
  ${m.vigente?`<button class="btn ghost small" onclick="if(confirm('¿Quitar la membresía de ${esc(m.email)}?'))setMembership('${esc(m.email)}','${esc(m.tier||"plus")}',false)">Quitar</button>`:`<button class="btn small" onclick="setMembership('${esc(m.email)}','${esc(m.tier||"plus")}',true)">Reactivar</button>`}
  </div>`}).join(""):'<div class="empty">Todavía no hay membresías registradas. Cuando alguien pague en Ko-fi, aparece aquí solo.</div>'}</div>
+
+ <div class="grid cols2" style="margin-top:16px">
+ <div class="card"><h3>Ingresos</h3><div class="hint">Ko-fi registrado por webhook + Adsterra manual (no hay API conectada)</div>
+ <div class="row"><div class="grow"><div class="t">Ko-fi cobrado</div><div class="s">${num(ev.length)} eventos</div></div><span class="chip green">US$${ev.reduce((a,e)=>a+(parseFloat(e.amount)||0),0).toFixed(2)}</span></div>
+ <div class="row"><div class="grow"><div class="t">Anuncios Adsterra</div><div class="s">${num(memberships.adsterra?.impresiones)} impresiones · ${num(memberships.adsterra?.clics)} clics${memberships.adsterra?.actualizado?" · "+ago(memberships.adsterra.actualizado):""}</div></div><span class="chip green">US$${(parseFloat(memberships.adsterra?.ingreso)||0).toFixed(2)}</span></div>
+ <div class="row"><div class="grow"><div class="t">Total registrado</div></div><span class="chip red">US$${(ev.reduce((a,e)=>a+(parseFloat(e.amount)||0),0)+(parseFloat(memberships.adsterra?.ingreso)||0)).toFixed(2)}</span></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+ <input id="adImp" type="number" placeholder="Impresiones" value="${esc(memberships.adsterra?.impresiones||"")}" style="flex:1;min-width:110px">
+ <input id="adClicks" type="number" placeholder="Clics" value="${esc(memberships.adsterra?.clics||"")}" style="flex:1;min-width:90px">
+ <input id="adRev" type="number" step="0.01" placeholder="Ingreso US$" value="${esc(memberships.adsterra?.ingreso||"")}" style="flex:1;min-width:110px">
+ <button class="btn small" onclick="saveAdsterra()">Guardar stats</button>
+ <a class="btn ghost small" href="https://beta.publishers.adsterra.com/websites" target="_blank" rel="noopener">Panel Adsterra</a></div></div>
+ <div class="card"><h3>Avisos</h3><div class="hint">Pagos, cancelaciones y vencimientos próximos</div>
+ ${(()=>{const al=[];ev.slice(0,20).forEach(e=>{if(/cancel|refund|chargeback/i.test(e.type||""))al.push(["⚠️ Cancelación/reembolso",e.email+" · "+ago(e.processed_at)]);else if(e.amount)al.push(["💛 Pago "+(TIER[e.tier]?.[0]||""),"US$"+e.amount+" · "+e.email+" · "+ago(e.processed_at)])});
+ all.filter(m=>m.vigente&&m.expires_at&&(new Date(m.expires_at)-Date.now())<7*864e5).forEach(m=>al.push(["⏳ Vence pronto",m.email+" · "+fmtD(m.expires_at)]));
+ return al.length?al.slice(0,12).map(a=>`<div class="row"><div class="grow"><div class="t">${esc(a[0])}</div><div class="s">${esc(a[1])}</div></div></div>`).join(""):'<div class="empty">Sin avisos</div>'})()}
+ <button class="btn ghost small" style="margin-top:12px" onclick="exportMembersCsv()">Exportar miembros CSV</button></div></div>
+ <div class="grid cols2" style="margin-top:16px">
+ <div class="card"><h3>Códigos de canje</h3><div class="hint">Regala días de membresía con un código</div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+ <input id="codeTxt" placeholder="CÓDIGO" style="flex:2;min-width:140px;text-transform:uppercase">
+ <select id="codeTier"><option value="plus">VREK+</option><option value="fan">Fan</option><option value="pro">Pro</option></select>
+ <input id="codeDays" type="number" value="35" title="Días" style="width:80px">
+ <input id="codeUses" type="number" value="1" title="Usos" style="width:80px">
+ <button class="btn small" onclick="createCode()">Crear</button></div>
+ ${(memberships.codes||[]).length?memberships.codes.map(c=>`<div class="row"><div class="grow"><div class="t">${esc(c.code)} <span class="chip">${esc(TIER[c.tier]?.[0]||c.tier)}</span> ${c.active?'<span class="chip green">activo</span>':'<span class="chip">inactivo</span>'}</div><div class="s">${num(c.days)} días · usados ${num(c.uses)}/${num(c.max_uses)}</div></div>${c.active?`<button class="btn ghost small" onclick="deleteCode('${esc(c.code)}')">Desactivar</button>`:""}</div>`).join(""):'<div class="empty">Sin códigos todavía</div>'}</div>
+ <div class="card"><h3>Votos VREK Pro</h3><div class="hint">Qué función quieren después</div>
+ ${(memberships.votes||[]).length?memberships.votes.map(v=>`<div class="row"><div class="grow"><div class="t">${esc(v.choice)}</div></div><span class="chip red">${num(v.votos)} votos</span></div>`).join(""):'<div class="empty">Sin votos todavía</div>'}
+ ${(memberships.votes_detail||[]).slice(0,10).map(v=>`<div class="row"><div class="grow"><div class="s">${esc(v.email)} votó ${esc(v.choice)} · ${ago(v.updated_at)}</div></div></div>`).join("")}</div></div>
  <div class="card" style="margin-top:16px"><h3>Eventos Ko-fi</h3><div class="hint">Últimos ${num(ev.length)} avisos recibidos de Ko-fi (pagos, renovaciones, cancelaciones)</div>
  ${ev.length?ev.map(e=>`<div class="row"><div class="grow"><div class="t">${esc(e.type||"evento")} ${e.tier?`<span class="chip">${esc(TIER[e.tier]?.[0]||e.tier)}</span>`:""} ${e.amount?`<span class="chip green">US$${esc(e.amount)}</span>`:""}</div>
  <div class="s">${esc(e.email||"")} · ${fmtD(e.processed_at)}${e.transaction_id?" · tx "+esc(e.transaction_id):""}</div></div></div>`).join(""):'<div class="empty">Sin eventos todavía</div>'}</div>`}
