@@ -361,6 +361,7 @@
       '<div class="vsa-head"><h3>Sorteos VREK</h3>' +
       '<span class="vsa-chip amber">Nuevo = borrador privado</span><div class="vsa-spacer"></div>' +
       '<button class="vsa-btn ghost small" data-act="reload"' + (S.busy ? " disabled" : "") + ">Actualizar</button>" +
+      '<button class="vsa-btn violet small" data-act="new-template">Usar plantilla 1 semana</button>' +
       '<button class="vsa-btn small" data-act="new">+ Nuevo sorteo</button></div>' +
       '<div class="vsa-note blue">Regla de la casa: <b>los admins nunca participan</b> y <b>quien ganó en alguno de los últimos 3 sorteos queda fuera</b> del siguiente. ' +
       "Nada se publica solo: cada sorteo nace en borrador y solo tú lo abres.</div>";
@@ -383,6 +384,7 @@
         "Cupos: <b>" + fmtShort(r.opens_at) + "</b> → <b>" + fmtShort(r.closes_at) + "</b><br>" +
         "Sorteo en vivo: <b>" + fmtD(r.starts_at) + "</b></div>" +
         '<div class="vsa-actions">' +
+        (String(r.title || "").indexOf("Plantilla —") === 0 ? '<button class="vsa-btn violet small" data-act="new-template">Usar plantilla</button>' : "") +
         '<button class="vsa-btn small" data-act="open" data-id="' + esc(r.id) + '">Ver detalle</button>' +
         '<button class="vsa-btn ghost small" data-act="edit" data-id="' + esc(r.id) + '">Editar</button>' +
         '<a class="vsa-btn ghost small" href="' + esc(previewUrl(r.id)) + '" target="_blank" rel="noopener">Vista previa ↗</a>' +
@@ -592,6 +594,18 @@
       max_entries: "", allow_repeat_winners: false,
       prizes: [blankPrize()]
     };
+  }
+  function templateForm() {
+    var f = blankForm();
+    f.title = "Sorteo VREK: 1 semana de Pro, Fan y Plus";
+    f.description = "¡Se armó el sorteo en VREK! Apúntate gratis y participa por 1 semana de membresía: un ganador se lleva VREK Pro, otro VREK Fan y otro VREK+ Plus.\n\nSolo tienes que apuntarte con tu cuenta y estar pendiente al en vivo. Cuando cierre el cupo, la lista queda cerrada y los ganadores salen en directo, con su correo medio censurado para cuidar su privacidad.\n\n¿Ya tienes VREK+? Igual puedes participar: si ganas, te sumamos los 7 días a tu membresía actual. Sin vueltas y sin pagar nada por entrar.";
+    f.rules = "Participación totalmente gratis con tu cuenta de VREK.\nUna entrada por cuenta.\nLos administradores no participan.\nQuien haya ganado en alguno de los últimos 3 sorteos queda fuera de este.\nSi ya tienes VREK+, Fan o Pro y ganas, se te suman los 7 días a tu membresía actual.\nAl cerrar los cupos la lista queda cerrada: nadie más puede apuntarse.\nLos ganadores se anuncian en vivo con el correo medio censurado y su premio se activa automáticamente.";
+    f.prizes = [
+      { tier: "pro", winners_count: 1, dur_amount: 1, dur_unit: "weeks", title: "1 semana de VREK Pro", description: "7 días con todo lo de Fan, nombre dorado animado, canal privado Pro, reacciones exclusivas y prioridad. Si ya tienes membresía, se te suman los 7 días." },
+      { tier: "fan", winners_count: 1, dur_amount: 1, dur_unit: "weeks", title: "1 semana de VREK Fan", description: "7 días con todo lo de VREK+, Comunidad VREK básica, marco e insignia Fan y beneficios de Fan. Si ya tienes membresía, se te suman los 7 días." },
+      { tier: "plus", winners_count: 1, dur_amount: 1, dur_unit: "weeks", title: "1 semana de VREK+ Plus", description: "7 días sin anuncios, con insignia VREK+, temas y avatares exclusivos y portada personalizada. Si ya tienes membresía, se te suman los 7 días." }
+    ];
+    return f;
   }
   function formFromDetail(d) {
     var r = d.raffle || {};
@@ -983,6 +997,7 @@
     if (act === "reload") { guardLeave(function () { S.view = "list"; loadList(); }); }
     else if (act === "back") { guardLeave(function () { S.view = "list"; S.error = ""; loadList(); }); }
     else if (act === "new") { guardLeave(function () { openForm(blankForm(), null); }); }
+    else if (act === "new-template") { guardLeave(function () { openForm(templateForm(), null); toast("Plantilla cargada: solo cambia fechas y tiempos 🎟️"); }); }
     else if (act === "open") { guardLeave(function () { openDetail(b.dataset.id); window.scrollTo({ top: 0 }); }); }
     else if (act === "reload-detail") { openDetail(b.dataset.id); }
     else if (act === "edit") {
