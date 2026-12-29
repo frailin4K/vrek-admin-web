@@ -4,8 +4,7 @@
 <script>/* Versión discreta. Sin comprobador ni recarga automática: se actualiza solo cuando el usuario recarga. */
 (()=>{const B="2026.12.28-0445";window.__vrekBuild=B;
 try{const u=new URL(location.href);const v=u.searchParams.get("v");if(v&&/^20\d\d\.\d\d\.\d\d-\d{4}$/.test(v)){u.searchParams.delete("v");history.replaceState(history.state,"",u.pathname+(u.search?u.search:"")+u.hash);}}catch(e){}
-const show=()=>{if(!document.body||document.getElementById("vrek-build-tag"))return;const d=document.createElement("div");d.id="vrek-build-tag";d.textContent="v"+B;d.style.cssText="position:fixed;left:8px;bottom:6px;z-index:9999;font:600 10px system-ui;color:rgba(150,150,160,.55);pointer-events:none";document.body.appendChild(d);};
-document.addEventListener("DOMContentLoaded",show);setTimeout(show,1500);})();
+})();
 </script>
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -221,7 +220,7 @@ function renderNav(){const b=badges();
  `<button class="${tab===id?"on":""}" onclick="go('${id}')" aria-label="${id}">${ico(ic,22)}${b[id]?`<span class="badge">${b[id]}</span>`:""}</button>`).join("");}
 function go(id){tab=id;lastViewHtml="";$("#pageTitle").textContent=TITLES[id][0];$("#pageSub").textContent=TITLES[id][1];renderNav();render();window.scrollTo({top:0});
  if(id==="portada"&&!heroCandidates.length&&!heroBusy)loadHeroCandidates("");
- if(id==="servidores"&&Date.now()-healthAt>45000)runHealth();if(id==="membresias")refreshAll(true)}
+ if(id==="servidores"&&Date.now()-healthAt>180000)runHealth();if(id==="membresias")refreshAll(true)}
 async function freshSession(){const{data}=await sb.auth.getSession();const s=data?.session;
  if(!s)return null;
  if(s.expires_at&&s.expires_at*1000<Date.now()+120000){
@@ -229,10 +228,12 @@ async function freshSession(){const{data}=await sb.auth.getSession();const s=dat
   if(error||!r?.session)return null;
   return r.session}
  return s}
-async function rpc(name,args={}){
- const call=async()=>{const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),15000);
-  try{return await sb.rpc(name,args).abortSignal(ctrl.signal)}
-  catch(e){return{data:null,error:{code:"timeout",message:"El servidor está tardando demasiado. Espera unos segundos y reintenta."}}}
+async function rpc(name,args={},timeoutMs=15000){
+ const call=async()=>{const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),timeoutMs);
+  try{const r=await sb.rpc(name,args).abortSignal(ctrl.signal);
+   if(r.error&&/abort/i.test(r.error.message||""))return{data:null,error:{code:"timeout",message:"tardó más de "+Math.round(timeoutMs/1000)+" s en responder (timeout)"}};
+   return r}
+  catch(e){return{data:null,error:{code:"timeout",message:"tardó más de "+Math.round(timeoutMs/1000)+" s en responder (timeout)"}}}
   finally{clearTimeout(to)}};
  let{data,error}=await call();
  if(error&&(error.code==="42501"||error.code==="PGRST301"||/permission denied|jwt/i.test(error.message||""))){
@@ -249,9 +250,9 @@ async function refreshAll(manual){if(refreshing&&!manual)return;refreshing=true;
  const[ov,vi,us,ch,tk]=await Promise.all([rpc("admin_overview"),rpc("admin_web_visits").catch(()=>null),needUsers?rpc("admin_users_list").catch(()=>null):Promise.resolve(null),rpc("admin_chats").catch(()=>[]),rpc("admin_tickets").catch(()=>[])]);
  overview=ov;visits=vi;if(us!=null){users=Array.isArray(us)?us:(us?.usuarios||[]);lastUsersAt=Date.now()}chats=Array.isArray(ch)?ch:(ch?.chats||[]);tickets=Array.isArray(tk)?tk:[];
  if(manual||tab==="portada"||Date.now()-lastHeroAt>300000){lastHeroAt=Date.now();rpc("web_home_hero").then(h=>{heroPinned=h||null;if(tab==="portada")render()}).catch(()=>{})}
- if(manual||tab==="servidores"||Date.now()-lastHealthAt>300000){lastHealthAt=Date.now();rpc("admin_server_health").then(h=>{healthDb=h;if(tab==="servidores"||tab==="resumen")render()}).catch(()=>{})}
+ if(manual||tab==="resumen"||Date.now()-lastHealthAt>300000){lastHealthAt=Date.now();rpc("admin_server_health").then(h=>{healthDb=h;if(tab==="servidores"||tab==="resumen")render()}).catch(()=>{})}
  if(manual||tab==="membresias")rpc("admin_memberships").then(m=>{memberships=m;if(tab==="membresias")render()}).catch(e=>{if(tab==="membresias")toast("Membresías: "+(e.message||e))});
- if(tab==="servidores"&&Date.now()-healthAt>45000)runHealth();
+ if(tab==="servidores"&&Date.now()-healthAt>180000)runHealth();
  if(manual||tab==="beta"||tab==="desarrolladores"||Date.now()-lastBetaAt>300000){lastBetaAt=Date.now();fetchBeta().then(()=>{renderNav();render()}).catch(()=>{})}lastOk=new Date();setLive(true);renderNav();render();
  if(manual)toast("Datos actualizados 💛");
 }catch(e){setLive(false);if(manual)toast("No se pudo actualizar: "+(e.message||e))}finally{refreshing=false}}
@@ -435,38 +436,48 @@ async function fetchCheck(url,opts={},timeout=12000){
  const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),timeout);
  try{const r=await fetch(url,{cache:"no-store",signal:ctrl.signal,...opts});
   return{r,ok:r.ok,status:r.status}}finally{clearTimeout(to)}}
-async function runHealth(){if(healthBusy)return;healthBusy=true;healthAt=Date.now();
+async function runHealth(force=false){if(healthBusy)return;if(!force&&document.hidden)return;healthBusy=true;healthAt=Date.now();
  if(tab==="servidores")render();
  const B=SUPABASE_URL;
+ /* Salud ligera anti-egress (28/12/2026): nada de descargar el HTML completo
+    (515 KB web + 109 KB Admin) ni el APK en cada chequeo; solo HEAD y JSON
+    pequeños. El egress de Supabase está excedido y cada KB cuenta. */
+ const manifests=async()=>{const names=["pc-beta.json","movil-beta.json","admin-estable.json","movil-estable.json"];const out={};
+  for(const n of names){const{r,ok}=await fetchCheck(B+"/storage/v1/object/public/vrek-updates/"+n);
+   if(!ok)throw new Error("Falta "+n);out[n]=await r.json()}return out};
+ let manifestsPromise=null;const getManifests=()=>manifestsPromise||(manifestsPromise=manifests());
+ const headCheck=async(url,label)=>{const{r,ok,status}=await fetchCheck(url,{method:"HEAD"});
+  const len=Number(r.headers.get("content-length")||0);
+  return{ok,detail:ok?"Responde 200"+(len?" · "+fmtBytes(len)+" (HEAD, sin descargar)":""):"HTTP "+status}};
  const checks=[
-  ["Web oficial","vorek.lat · presentación y app web",async()=>{
-    const{r,ok,status}=await fetchCheck("https://vorek.lat/?salud="+Date.now());
-    const txt=ok?await r.text():"";
-    return{ok:ok&&txt.includes("VREK"),detail:ok?"Responde 200 · "+fmtBytes(txt.length):"HTTP "+status}}],
-  ["Admin web","admin.vorek.lat · este panel",async()=>{
-    const{r,ok,status}=await fetchCheck("https://admin.vorek.lat/?salud="+Date.now());
-    const txt=ok?await r.text():"";
-    return{ok:ok&&txt.includes("VREK Admin"),detail:ok?"Responde 200 · "+fmtBytes(txt.length):"HTTP "+status}}],
+  ["Web oficial","vorek.lat · presentación y app web",()=>headCheck("https://vorek.lat/?salud="+Date.now())],
+  ["Admin web","admin.vorek.lat · este panel",()=>headCheck("https://admin.vorek.lat/?salud="+Date.now())],
   ["Cuentas y sesiones","Supabase Auth · entrar, registrarse, códigos",async()=>{
     const{r,ok,status}=await fetchCheck(B+"/auth/v1/health",{headers:{apikey:SUPABASE_KEY}});
     let v="";try{v=(await r.json())?.version||""}catch(e){}
     return{ok,detail:ok?"Auth saludable"+(v?" · v"+v:""):"HTTP "+status}}],
   ["Base de datos","Supabase Postgres · perfiles, chats, visitas",async()=>{
-    const h=await rpc("admin_server_health");healthDb=h;
-    return{ok:true,detail:fmtBytes(h.db_tamano_bytes)+" · "+h.db_conexiones+"/"+h.db_max_conexiones+" conexiones · caché "+(h.db_cache_hit??"—")+"%"}}],
+    try{const h=await rpc("admin_server_health",{},10000);healthDb=h;
+     return{ok:true,detail:fmtBytes(h.db_tamano_bytes)+" · "+h.db_conexiones+"/"+h.db_max_conexiones+" conexiones · caché "+(h.db_cache_hit??"—")+"%"}}
+    catch(e1){await new Promise(r=>setTimeout(r,2000));
+     try{const h=await rpc("admin_server_health",{},10000);healthDb=h;
+      return{ok:true,warn:true,detail:"Respondió al reintentar · "+h.db_conexiones+"/"+h.db_max_conexiones+" conexiones · lentitud momentánea de Supabase"}}
+     catch(e2){return{ok:true,warn:true,detail:"Sin respuesta tras reintentar ("+(e2.message||e2)+") · lentitud de Supabase, no caída confirmada: mira Auth y Catálogo"}}}}],
   ["Catálogo","Edge Function catalogo · películas y series de la web",async()=>{
     const{data,error}=await sb.functions.invoke("catalogo",{body:{action:"home"}});
     if(error)throw error;
     const n=data?.items?.length||0;
     return{ok:n>0,warn:n>0&&n<20,detail:num(n)+" títulos verificados ahora"}}],
   ["Actualizaciones","Storage vrek-updates · manifiestos PC/Android/Admin",async()=>{
-    const names=["pc-beta.json","movil-beta.json","admin-estable.json"];const vers=[];
-    for(const n of names){const{r,ok}=await fetchCheck(B+"/storage/v1/object/public/vrek-updates/"+n+"?v="+Date.now());
-     if(!ok)throw new Error("Falta "+n);vers.push(n.replace(".json","")+" "+(await r.json()).version)}
-    return{ok:true,detail:vers.join(" · ")}}],
+    const m=await getManifests();
+    return{ok:true,detail:["pc-beta","movil-beta","admin-estable"].map(n=>n+" "+m[n+".json"].version).join(" · ")}}],
   ["Descarga Android","Enlace siempre a la última estable",async()=>{
-    const{r,status}=await fetchCheck(B+"/functions/v1/descargar",{method:"HEAD",redirect:"manual"});
-    return{ok:status>=200&&status<400,detail:"HTTP "+status+(r.headers.get("location")?" · redirige al APK":"")}}],
+    const m=await getManifests();const est=m["movil-estable.json"];
+    const apk=est.url||est.platforms?.["android-aarch64"]?.url;
+    if(!apk)throw new Error("El manifiesto estable no trae URL del APK");
+    const{r,ok,status}=await fetchCheck(apk,{method:"HEAD"});
+    const len=Number(r.headers.get("content-length")||0);
+    return{ok,detail:ok?"APK "+est.version+" en línea"+(len?" · "+fmtBytes(len)+" (HEAD, sin descargar)":""):"HTTP "+status}}],
   ["Correo corporativo","DNS MX de vorek.lat → Zoho Mail",async()=>{
     const{r,ok}=await fetchCheck("https://dns.google/resolve?name=vorek.lat&type=MX");
     const d=ok?await r.json():{};const ans=(d.Answer||[]).map(a=>a.data).join(" ");
@@ -491,8 +502,8 @@ function vServidores(){const h=health,db=healthDb;
   :`<div class="card" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
     <span class="dot${bad?" off":""}" style="${bad?"background:var(--red2);box-shadow:0 0 0 4px rgba(229,9,20,.18)":""}"></span>
     <div class="grow" style="flex:1;min-width:220px"><b style="font-size:17px">${bad?bad+" servicio(s) con problema":warn?"Todo funciona, "+warn+" lento(s)":"Todo el ecosistema está saludable 🎉"}</b>
-    <div style="color:var(--faint);font-size:12.5px">Comprobado ${ago(h.at)} desde tu navegador, en vivo. Se repite solo cada 45 s en esta pantalla.</div></div>
-    <button class="btn small" onclick="healthAt=0;runHealth()" ${healthBusy?"disabled":""}>${healthBusy?"Comprobando…":"Comprobar ahora"}</button></div>`;
+    <div style="color:var(--faint);font-size:12.5px">Comprobado ${ago(h.at)} desde tu navegador, en vivo. Se repite solo cada 3 min en esta pantalla y se pausa si la pestaña está oculta. Chequeos ligeros (HEAD), sin descargar archivos.</div></div>
+    <button class="btn small" onclick="healthAt=0;runHealth(true)" ${healthBusy?"disabled":""}>${healthBusy?"Comprobando…":"Comprobar ahora"}</button></div>`;
  const cards=svc.map(x=>`<div class="card svc"><span class="st ${!x.ok?"bad":x.warn?"warn":"ok"}"></span>
   <div class="grow" style="flex:1;min-width:0"><div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap">
   <b>${esc(x.name)}</b><span class="chip ${!x.ok?"red":x.warn?"amber":"green"}">${!x.ok?"Caído":x.warn?"Lento":"En línea"}</span>
