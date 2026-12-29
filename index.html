@@ -248,9 +248,9 @@ async function refreshAll(manual){if(refreshing&&!manual)return;refreshing=true;
  // salud) se cachea 5 min. Antes eran 6 RPC cada 60 s miraras lo que miraras.
  const needUsers=manual||tab==="usuarios"||tab==="resumen"||Date.now()-lastUsersAt>300000;
  const[ov,vi,us,ch,tk]=await Promise.all([rpc("admin_overview"),rpc("admin_web_visits").catch(()=>null),needUsers?rpc("admin_users_list").catch(()=>null):Promise.resolve(null),rpc("admin_chats").catch(()=>[]),rpc("admin_tickets").catch(()=>[])]);
- overview=ov;visits=vi;if(us!=null){users=Array.isArray(us)?us:(us?.usuarios||[]);lastUsersAt=Date.now()}chats=Array.isArray(ch)?ch:(ch?.chats||[]);tickets=Array.isArray(tk)?tk:[];
+ overview=ov;try{localStorage.setItem("vrek-admin-overview-cache",JSON.stringify({at:Date.now(),email:me?.email||"",overview:ov}))}catch(e){}visits=vi;if(us!=null){users=Array.isArray(us)?us:(us?.usuarios||[]);lastUsersAt=Date.now()}chats=Array.isArray(ch)?ch:(ch?.chats||[]);tickets=Array.isArray(tk)?tk:[];
  if(manual||tab==="portada"||Date.now()-lastHeroAt>300000){lastHeroAt=Date.now();rpc("web_home_hero").then(h=>{heroPinned=h||null;if(tab==="portada")render()}).catch(()=>{})}
- if(manual||tab==="resumen"||Date.now()-lastHealthAt>300000){lastHealthAt=Date.now();rpc("admin_server_health").then(h=>{healthDb=h;if(tab==="servidores"||tab==="resumen")render()}).catch(()=>{})}
+ if(manual||tab==="resumen"||(!healthDb&&Date.now()-lastHealthAt>900000)){lastHealthAt=Date.now();rpc("admin_server_health").then(h=>{healthDb=h;if(tab==="servidores"||tab==="resumen")render()}).catch(()=>{})}
  if(manual||tab==="membresias")rpc("admin_memberships").then(m=>{memberships=m;if(tab==="membresias")render()}).catch(e=>{if(tab==="membresias")toast("Membresías: "+(e.message||e))});
  if(tab==="servidores"&&Date.now()-healthAt>300000)runHealth();
  if(manual||tab==="beta"||tab==="desarrolladores"||Date.now()-lastBetaAt>300000){lastBetaAt=Date.now();fetchBeta().then(()=>{renderNav();render()}).catch(()=>{})}lastOk=new Date();setLive(true);renderNav();render();
@@ -429,85 +429,137 @@ function mapaCard(v){const pts=v.mapa||[],now=v.mapa_ahora||[],paises=v.paises||
  :`<div class="empty">El mapa se empieza a llenar con las visitas nuevas desde hoy: cada persona que entre a vorek.lat (registrada o invitada) aparecerá aquí con su país y ciudad aproximados 🌍</div>`}
  </div>`}
 /* ===== SALUD DE SERVIDORES ===== */
+/* Salud escalonada anti-falsos-caidos (28/12/2026): máximo 2 chequeos a la
+   vez, escalonados y con reintento. Un timeout o fallo de red NO es una
+   caída confirmada: se marca Lento. Caído solo ante 404/5xx confirmado tras
+   reintentar o contenido incorrecto. Nada descarga binarios ni HTML completo. */
+const HEALTH_SLOW_MS=2500,HEALTH_TIMEOUT_MS=8000;
+const healthSleep=ms=>new Promise(r=>setTimeout(r,ms));
+const healthResult=(state,detail)=>({state,ok:state!=="bad",warn:state==="warn",detail});
+const healthCleanError=e=>String(e?.message||e||"sin respuesta")
+ .replace(/signal\s+is\s+aborted[^.]*/gi,"tardó demasiado en responder")
+ .replace(/AbortError:?/gi,"tardó demasiado en responder")
+ .replace(/Failed to fetch/gi,"no se pudo conectar desde este navegador");
 async function timed(fn){const t=performance.now();
  try{const r=await fn();return{...r,ms:Math.round(performance.now()-t)}}
- catch(e){return{ok:false,ms:Math.round(performance.now()-t),detail:"No respondió: "+(e.message||e)}}}
-async function fetchCheck(url,opts={},timeout=12000){
+ catch(e){return{...healthResult("warn","Sin confirmación: "+healthCleanError(e)+" · lentitud o red momentánea, no caída confirmada"),ms:Math.round(performance.now()-t)}}}
+async function fetchCheck(url,opts={},timeout=HEALTH_TIMEOUT_MS){
  const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),timeout);
- try{const r=await fetch(url,{cache:"no-store",signal:ctrl.signal,...opts});
-  return{r,ok:r.ok,status:r.status}}finally{clearTimeout(to)}}
+ try{const r=await fetch(url,{cache:"default",signal:ctrl.signal,...opts});
+  return{r,ok:r.ok,status:r.status,timeout:false,error:null}}
+ catch(e){return{r:null,ok:false,status:0,timeout:e?.name==="AbortError",error:e}}
+ finally{clearTimeout(to)}}
+async function healthFetch(url,opts={},timeout=HEALTH_TIMEOUT_MS){
+ let last=null;
+ for(let i=0;i<2;i++){
+  last=await fetchCheck(url,opts,timeout);
+  if(last.ok||(last.status>=400&&last.status<500&&last.status!==408&&last.status!==429))break;
+  if(i===0)await healthSleep(700);
+ }
+ return last}
+function healthHttpFailure(x,label,timeout=HEALTH_TIMEOUT_MS){
+ if(x.timeout)return healthResult("warn",label+" tardó más de "+Math.round(timeout/1000)+" s en responder tras reintentar · lento, no caída confirmada");
+ if(!x.status)return healthResult("warn",label+" no respondió desde este navegador tras reintentar · lentitud o red momentánea, no caída confirmada");
+ if(x.status===404||x.status>=500)return healthResult("bad",label+" respondió HTTP "+x.status+" tras reintentar · fallo confirmado");
+ return healthResult("warn",label+" respondió HTTP "+x.status+" · revisar, no caída confirmada")}
 async function runHealth(force=false){if(healthBusy)return;if(!force&&document.hidden)return;healthBusy=true;healthAt=Date.now();
- if(tab==="servidores")render();
  const B=SUPABASE_URL;
- /* Salud ligera anti-egress (28/12/2026): nada de descargar el HTML completo
-    (515 KB web + 109 KB Admin) ni el APK en cada chequeo; solo HEAD y JSON
-    pequeños. El egress de Supabase está excedido y cada KB cuenta. */
  const manifests=async()=>{const names=["pc-beta.json","movil-beta.json","admin-estable.json","movil-estable.json"];const out={};
-  for(const n of names){const{r,ok}=await fetchCheck(B+"/storage/v1/object/public/vrek-updates/"+n,{cache:"default"});
-   if(!ok)throw new Error("Falta "+n);out[n]=await r.json()}return out};
+  for(const n of names){const x=await healthFetch(B+"/storage/v1/object/public/vrek-updates/"+n);
+   if(!x.ok){const e=new Error("manifiesto "+n);e.health=healthHttpFailure(x,"El manifiesto "+n);throw e}
+   out[n]=await x.r.json()}return out};
  let manifestsPromise=null;const getManifests=()=>manifestsPromise||(manifestsPromise=manifests());
- const headCheck=async(url,label)=>{const{r,ok,status}=await fetchCheck(url,{method:"HEAD"});
-  const len=Number(r.headers.get("content-length")||0);
-  return{ok,detail:ok?"Responde 200"+(len?" · "+fmtBytes(len)+" (HEAD, sin descargar)":""):"HTTP "+status}};
+ const headCheck=async(url,label)=>{const x=await healthFetch(url,{method:"HEAD"});
+  if(!x.ok)return healthHttpFailure(x,label);
+  const len=Number(x.r.headers.get("content-length")||0);
+  return healthResult("ok","Responde 200"+(len?" · "+fmtBytes(len)+" (HEAD, sin descargar)":""))};
  const checks=[
-  ["Web oficial","vorek.lat · presentación y app web",()=>headCheck("https://vorek.lat/")],
-  ["Admin web","admin.vorek.lat · este panel",()=>headCheck("https://admin.vorek.lat/")],
+  ["Admin web","admin.vorek.lat · este panel",async()=>{
+    const x=await healthFetch("/assets/favicon.png",{method:"HEAD"});
+    if(x.ok)return healthResult("ok","Panel abierto y responde · chequeo ligero mismo origen (HEAD)");
+    return healthResult("warn","El panel está abierto; el chequeo ligero tardó o no respondió · lento, no caído")}],
+  ["Web oficial","vorek.lat · presentación y app web",()=>headCheck("https://vorek.lat/","La web oficial")],
   ["Cuentas y sesiones","Supabase Auth · entrar, registrarse, códigos",async()=>{
-    const{r,ok,status}=await fetchCheck(B+"/auth/v1/health",{headers:{apikey:SUPABASE_KEY}});
-    let v="";try{v=(await r.json())?.version||""}catch(e){}
-    return{ok,detail:ok?"Auth saludable"+(v?" · v"+v:""):"HTTP "+status}}],
+    const x=await healthFetch(B+"/auth/v1/health",{headers:{apikey:SUPABASE_KEY}});
+    if(!x.ok)return healthHttpFailure(x,"Auth");
+    let v="";try{v=(await x.r.json())?.version||""}catch(e){}
+    return healthResult("ok","Auth saludable"+(v?" · v"+v:""))}],
   ["Base de datos","Supabase Postgres · perfiles, chats, visitas",async()=>{
-    try{const h=await rpc("admin_server_health",{},10000);healthDb=h;
-     return{ok:true,detail:fmtBytes(h.db_tamano_bytes)+" · "+h.db_conexiones+"/"+h.db_max_conexiones+" conexiones · caché "+(h.db_cache_hit??"—")+"%"}}
-    catch(e1){await new Promise(r=>setTimeout(r,2000));
-     try{const h=await rpc("admin_server_health",{},10000);healthDb=h;
-      return{ok:true,warn:true,detail:"Respondió al reintentar · "+h.db_conexiones+"/"+h.db_max_conexiones+" conexiones · lentitud momentánea de Supabase"}}
-     catch(e2){return{ok:true,warn:true,detail:"Sin respuesta tras reintentar ("+(e2.message||e2)+") · lentitud de Supabase, no caída confirmada: mira Auth y Catálogo"}}}}],
+    let lastError=null;
+    for(let i=0;i<2;i++){
+     try{const h=await rpc("admin_server_health_light",{},HEALTH_TIMEOUT_MS);
+      healthDb={...(healthDb||{}),...h};lastHealthAt=Date.now();
+      return healthResult(i?"warn":"ok",(i?"Respondió al reintentar · ":"")+fmtBytes(h.db_tamano_bytes)+" · "+h.db_conexiones+"/"+h.db_max_conexiones+" conexiones · caché "+(h.db_cache_hit??"—")+"%"+(i?" · lentitud momentánea de Supabase":""))}
+     catch(e){lastError=e;if(i===0)await healthSleep(1200)}}
+    return healthResult("warn","Sin respuesta tras reintentar: "+healthCleanError(lastError)+" · lentitud de Supabase, no caída confirmada")}],
   ["Catálogo","Edge Function catalogo · películas y series de la web",async()=>{
-    const{data,error}=await sb.functions.invoke("catalogo",{body:{action:"home"}});
-    if(error)throw error;
-    const n=data?.items?.length||0;
-    return{ok:n>0,warn:n>0&&n<20,detail:num(n)+" títulos verificados ahora"}}],
+    const x=await healthFetch(B+"/functions/v1/catalogo",{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({action:"health"})});
+    if(!x.ok)return healthHttpFailure(x,"El catálogo");
+    let d={};try{d=await x.r.json()}catch(e){}
+    if(d.ok===false)return healthResult("bad","El catálogo respondió sin estar listo · fallo confirmado");
+    return healthResult(d.warn?"warn":"ok",d.detail||"Función catalogo responde · chequeo ligero, sin traer títulos")}],
   ["Actualizaciones","Storage vrek-updates · manifiestos PC/Android/Admin",async()=>{
-    const m=await getManifests();
-    return{ok:true,detail:["pc-beta","movil-beta","admin-estable"].map(n=>n+" "+m[n+".json"].version).join(" · ")}}],
+    try{const m=await getManifests();
+     return healthResult("ok",["pc-beta","movil-beta","admin-estable"].map(n=>n+" "+m[n+".json"].version).join(" · "))}
+    catch(e){return e.health||healthResult("warn","Manifiestos sin confirmar: "+healthCleanError(e))}}],
   ["Descarga Android","Enlace siempre a la última estable",async()=>{
-    const m=await getManifests();const est=m["movil-estable.json"];
-    const apk=est.url||est.platforms?.["android-aarch64"]?.url;
-    if(!apk)throw new Error("El manifiesto estable no trae URL del APK");
-    const{r,ok,status}=await fetchCheck(apk,{method:"HEAD"});
-    const len=Number(r.headers.get("content-length")||0);
-    return{ok,detail:ok?"APK "+est.version+" en línea"+(len?" · "+fmtBytes(len)+" (HEAD, sin descargar)":""):"HTTP "+status}}],
+    let m;try{m=await getManifests()}catch(e){return e.health||healthResult("warn","No se pudo confirmar el manifiesto Android · lento, no caída confirmada")}
+    const est=m["movil-estable.json"];const apk=est.url||est.platforms?.["android-aarch64"]?.url;
+    if(!apk)return healthResult("bad","El manifiesto estable no trae URL del APK · fallo confirmado");
+    const x=await healthFetch(apk,{headers:{Range:"bytes=0-0"}});
+    if(x.r?.body)try{await x.r.body.cancel()}catch(e){}
+    if(!(x.status===200||x.status===206))return healthHttpFailure(x,"La descarga Android");
+    const total=Number((x.r.headers.get("content-range")||"").split("/")[1]||x.r.headers.get("content-length")||0);
+    return healthResult("ok","APK "+est.version+" en línea"+(total?" · "+fmtBytes(total):"")+" · rango de 1 byte, sin descargar")}],
   ["Correo corporativo","DNS MX de vorek.lat → Zoho Mail",async()=>{
-    const{r,ok}=await fetchCheck("https://dns.google/resolve?name=vorek.lat&type=MX");
-    const d=ok?await r.json():{};const ans=(d.Answer||[]).map(a=>a.data).join(" ");
-    return{ok:/zoho/i.test(ans),detail:/zoho/i.test(ans)?"MX de Zoho activos ("+(d.Answer||[]).length+")":"MX no apunta a Zoho"}}],
+    const x=await healthFetch("https://dns.google/resolve?name=vorek.lat&type=MX");
+    if(!x.ok)return healthHttpFailure(x,"La comprobación de correo");
+    const d=await x.r.json();const ans=(d.Answer||[]).map(a=>a.data).join(" ");
+    return /zoho/i.test(ans)?healthResult("ok","MX de Zoho activos ("+(d.Answer||[]).length+")")
+     :healthResult("bad","MX no apunta a Zoho · fallo confirmado")}],
   ["DNS de dominios","vorek.lat y admin.vorek.lat resuelven",async()=>{
-    const get=async(u)=>{const{r}=await fetchCheck(u);return r.json()};
-    const[a,c]=await Promise.all([get("https://dns.google/resolve?name=vorek.lat&type=A"),
-      get("https://dns.google/resolve?name=admin.vorek.lat&type=CNAME")]);
-    const okA=(a.Answer||[]).length>0,okC=(c.Answer||[]).some(x=>/github\.io/.test(x.data));
-    return{ok:okA&&okC,detail:(okA?"vorek.lat ✓":"vorek.lat ✗")+" · "+(okC?"admin → GitHub Pages ✓":"admin ✗")}}],
+    const a=await healthFetch("https://dns.google/resolve?name=vorek.lat&type=A");
+    if(!a.ok)return healthHttpFailure(a,"La comprobación DNS");
+    await healthSleep(250);
+    const c=await healthFetch("https://dns.google/resolve?name=admin.vorek.lat&type=CNAME");
+    if(!c.ok)return healthHttpFailure(c,"La comprobación DNS");
+    const da=await a.r.json(),dc=await c.r.json();
+    const okA=(da.Answer||[]).length>0,okC=(dc.Answer||[]).some(x=>/github\.io/.test(x.data));
+    return okA&&okC?healthResult("ok","vorek.lat ✓ · admin → GitHub Pages ✓")
+     :healthResult("bad",(okA?"vorek.lat ✓":"vorek.lat ✗")+" · "+(okC?"admin → GitHub Pages ✓":"admin ✗")+" · fallo confirmado")}],
  ];
- const services=await Promise.all(checks.map(async([name,desc,fn])=>{
-  const r=await timed(fn);
-  const warn=r.ok&&(r.warn||r.ms>4000);
-  return{name,desc,ok:r.ok,warn,ms:r.ms,detail:r.detail||""}}));
+ const services=checks.map(([name,desc])=>({name,desc,state:"wait",ok:true,warn:false,ms:null,detail:"Comprobando…"}));
+ health={at:new Date(),services};
+ if(tab==="servidores"||tab==="resumen")render();
+ let next=0;
+ const worker=async(id)=>{
+  await healthSleep(id*350);
+  for(;;){
+   const i=next++;if(i>=checks.length)return;
+   const[name,desc,fn]=checks[i];const r=await timed(fn);
+   let state=r.state||(r.ok?(r.warn?"warn":"ok"):"bad");
+   if(state==="ok"&&r.ms>HEALTH_SLOW_MS)state="warn";
+   services[i]={name,desc,state,ok:state!=="bad",warn:state==="warn",ms:r.ms,detail:r.detail||""};
+   health={at:health.at,services};
+   if(tab==="servidores"||tab==="resumen")render();
+   await healthSleep(250);
+  }};
+ await Promise.all([worker(0),worker(1)]);
  health={at:new Date(),services};healthBusy=false;
  if(tab==="servidores"||tab==="resumen")render()}
 function vServidores(){const h=health,db=healthDb;
  const svc=h?h.services:[];
- const bad=svc.filter(x=>!x.ok).length,warn=svc.filter(x=>x.ok&&x.warn).length;
+ const bad=svc.filter(x=>x.state==="bad"||!x.ok).length,warn=svc.filter(x=>x.state==="warn"||(x.ok&&x.warn)).length,wait=svc.filter(x=>x.state==="wait").length;
  const banner=!h?`<div class="card empty">${healthBusy?"Comprobando cada servidor en vivo…":"Pulsa Comprobar ahora"}</div>`
   :`<div class="card" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
     <span class="dot${bad?" off":""}" style="${bad?"background:var(--red2);box-shadow:0 0 0 4px rgba(229,9,20,.18)":""}"></span>
-    <div class="grow" style="flex:1;min-width:220px"><b style="font-size:17px">${bad?bad+" servicio(s) con problema":warn?"Todo funciona, "+warn+" lento(s)":"Todo el ecosistema está saludable 🎉"}</b>
-    <div style="color:var(--faint);font-size:12.5px">Comprobado ${ago(h.at)} desde tu navegador, en vivo. Se repite solo cada 5 min en esta pantalla y se pausa si la pestaña está oculta. Chequeos ligeros (HEAD), sin descargar archivos.</div></div>
+    <div class="grow" style="flex:1;min-width:220px"><b style="font-size:17px">${wait?"Comprobando servicios…":bad?bad+" servicio(s) con problema":warn?"Todo funciona, "+warn+" lento(s)":"Todo el ecosistema está saludable 🎉"}</b>
+    <div style="color:var(--faint);font-size:12.5px">Comprobado ${ago(h.at)} desde tu navegador, en vivo. Se repite solo cada 5 min en esta pantalla y se pausa si la pestaña está oculta. Máximo 2 chequeos a la vez, escalonados y con reintento; un timeout marca Lento, no Caído. Sin descargar archivos.</div></div>
     <button class="btn small" onclick="healthAt=0;runHealth(true)" ${healthBusy?"disabled":""}>${healthBusy?"Comprobando…":"Comprobar ahora"}</button></div>`;
- const cards=svc.map(x=>`<div class="card svc"><span class="st ${!x.ok?"bad":x.warn?"warn":"ok"}"></span>
+ const cards=svc.map(x=>`<div class="card svc"><span class="st ${x.state==="wait"?"wait":!x.ok?"bad":x.warn?"warn":"ok"}"></span>
   <div class="grow" style="flex:1;min-width:0"><div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap">
-  <b>${esc(x.name)}</b><span class="chip ${!x.ok?"red":x.warn?"amber":"green"}">${!x.ok?"Caído":x.warn?"Lento":"En línea"}</span>
-  <span class="chip">${num(x.ms)} ms</span></div>
+  <b>${esc(x.name)}</b><span class="chip ${x.state==="wait"?"":!x.ok?"red":x.warn?"amber":"green"}">${x.state==="wait"?"Comprobando":!x.ok?"Caído":x.warn?"Lento":"En línea"}</span>
+  <span class="chip">${x.ms==null?"—":num(x.ms)+" ms"}</span></div>
   <div style="color:var(--faint);font-size:12.5px;margin-top:3px">${esc(x.desc)}</div>
   <div style="color:var(--mut);font-size:13px;margin-top:7px;word-break:break-word">${esc(x.detail)}</div></div></div>`).join("");
  const dbCard=db?`<div class="card" style="margin-top:16px"><h3>Base de datos por dentro</h3>
@@ -941,21 +993,34 @@ $("#loginForm").addEventListener("submit",async e=>{e.preventDefault();
  if(error){err.textContent="No se pudo entrar: correo o contraseña incorrectos.";err.style.display="block";btn.disabled=false;btn.textContent="Entrar al panel";return}
  await enter(data.user)});
 async function enter(user){me=user;
- try{overview=await rpc("admin_overview")}catch(e){
+ /* Arranque degradado anti-cuelgue (28/12/2026): con Supabase lento por
+    egress excedido, Admin entra con la sesión guardada y datos cacheados;
+    los datos reales siguen protegidos por RLS en el servidor. Nunca se
+    pide la contraseña otra vez por un timeout. */
+ const ADMIN_OK=new Set(["frailincorderooficial@gmail.com","frailin@vorek.lat"]);
+ const email=String(user.email||"").toLowerCase();
+ let cached=null;try{const c=JSON.parse(localStorage.getItem("vrek-admin-overview-cache")||"null");if(c&&String(c.email||"").toLowerCase()===email)cached=c.overview;}catch(e){}
+ let isAdmin=null;
+ for(let i=0;i<2&&isAdmin===null;i++){
+  try{const{data,error}=await Promise.race([sb.rpc("is_vrek_admin"),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),8000))]);
+   if(error)throw error;isAdmin=!!data;}
+  catch(e){if(i===0)await new Promise(r=>setTimeout(r,1200));}
+ }
+ if(isAdmin===false||(isAdmin===null&&!ADMIN_OK.has(email)&&!cached)){
   const err=$("#loginErr");
-  if(e.code==="42501"||e.code==="PGRST301"||/permission denied|sin permiso|no autorizado|jwt/i.test(e.message||"")){
-   await sb.auth.signOut().catch(()=>{});
-   err.textContent="Esta cuenta no es la del propietario. Solo Frailin puede entrar a este panel.";
-  }else{
-   err.textContent="El servidor está tardando demasiado en responder. Tu sesión sigue guardada: espera unos segundos y toca Entrar otra vez.";
-  }
+  if(isAdmin===false){await sb.auth.signOut().catch(()=>{});
+   err.textContent="Esta cuenta no es la del propietario. Solo Frailin puede entrar a este panel.";}
+  else err.textContent="El servidor está tardando demasiado en responder. Tu sesión sigue guardada: espera unos segundos y toca Entrar otra vez.";
   err.style.display="block";
   $("#loginBtn").disabled=false;$("#loginBtn").textContent="Entrar al panel";return}
+ overview=cached||{};
  $("#login").style.display="none";$("#app").style.display="block";
  $("#meAvatar").textContent=(user.email||"F")[0].toUpperCase();
- go("resumen");refreshAll();
+ go("resumen");
+ if(!cached)toast("Entraste con tu sesión guardada. Cargando datos…");
+ refreshAll().then(()=>{if(!overview||!Object.keys(overview).length)toast("El servidor va lento: datos en cuanto responda, sin cerrar tu sesión.")}).catch(()=>{});
  setInterval(()=>{if(!document.hidden)refreshAll()},60000);
- setInterval(pollChat,20000)}
+ setInterval(()=>{if(!document.hidden)pollChat()},20000)}
 (async()=>{const{data}=await Promise.race([sb.auth.getSession(),new Promise(r=>setTimeout(()=>r({data:{session:null}}),8000))]).catch(()=>({data:{session:null}}));
  if(data.session?.user&&!RECOVERY)await enter(data.session.user)})();
 </script>
