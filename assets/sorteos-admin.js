@@ -186,11 +186,15 @@
       ".vsa-note{background:rgba(255,176,32,.09);border:1px solid rgba(255,176,32,.3);color:#ffd98a;border-radius:13px;padding:12px 15px;font-size:13px;margin-bottom:16px;line-height:1.55}",
       ".vsa-note.blue{background:rgba(62,166,255,.08);border-color:rgba(62,166,255,.3);color:#a8d6ff}",
       ".vsa-empty{text-align:center;color:var(--faint);padding:36px 16px;font-weight:650;font-size:14px;line-height:1.6}",
-      ".vsa-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}",
+      ".vsa-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(380px,100%),1fr));align-items:stretch}",
       ".vsa-raffle{background:linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}",
-      ".vsa-raffle .thumb{aspect-ratio:16/7;background:radial-gradient(420px 200px at 80% 0%,rgba(229,9,20,.35),transparent 65%),radial-gradient(380px 200px at 0% 110%,rgba(124,92,255,.3),transparent 65%),#121218;position:relative}",
+      ".vsa-raffle .thumb{aspect-ratio:16/6;background:radial-gradient(420px 200px at 80% 0%,rgba(229,9,20,.35),transparent 65%),radial-gradient(380px 200px at 0% 110%,rgba(124,92,255,.3),transparent 65%),#121218;position:relative}",
       ".vsa-raffle .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}",
       ".vsa-raffle .thumb .badges{position:absolute;top:12px;left:12px;display:flex;gap:7px;flex-wrap:wrap;z-index:2}",
+      ".vsa-raffle .thumb::after{content:'SORTEO VREK';position:absolute;right:16px;bottom:10px;font-size:22px;font-weight:900;letter-spacing:.04em;color:rgba(255,255,255,.16)}",
+      ".vsa-raffle .thumb:has(img)::after{display:none}",
+      ".vsa-btn:focus-visible,.vsa-tab:focus-visible{outline:2px solid #fff;outline-offset:2px}",
+      ".vsa-tablewrap{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}",
       ".vsa-raffle .body{padding:16px 18px;display:flex;flex-direction:column;gap:8px;flex:1}",
       ".vsa-raffle .title{font-size:17px;font-weight:900;letter-spacing:-.01em;line-height:1.25}",
       ".vsa-meta{color:var(--mut);font-size:12.5px;line-height:1.65}",
@@ -238,7 +242,10 @@
       ".vsa-modal .macts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}",
       ".vsa-toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);background:#1d1d26;border:1px solid rgba(255,255,255,.1);color:#fff;font-weight:750;font-size:14px;padding:14px 20px;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.55);z-index:210;transition:.35s cubic-bezier(.2,.8,.2,1);max-width:min(560px,92vw);text-align:center;font-family:Manrope,system-ui,sans-serif}",
       ".vsa-toast.show{transform:translate(-50%,0)}",
-      "@media(max-width:700px){.vsa-grid{grid-template-columns:1fr}.vsa-card{padding:16px}}"
+      ".vsa-actions{display:grid;grid-template-columns:1fr 1fr}",
+      ".vsa-actions .vsa-btn{width:100%;white-space:nowrap}",
+      "@media(max-width:700px){.vsa-grid{grid-template-columns:1fr}.vsa-card{padding:16px}}",
+      "@media(max-width:420px){.vsa-actions{grid-template-columns:1fr}}"
     ].join("\n");
     document.head.appendChild(st);
   }
@@ -362,9 +369,9 @@
         '<div class="badges">' + statusChip(r.status) +
         (st === "draft" ? '<span class="vsa-chip amber">Solo tú lo ves</span>' : "") + "</div></div>" +
         '<div class="body"><div class="title">' + esc(r.title || "Sorteo sin título") + "</div>" +
-        '<div class="vsa-meta">🎟️ <b>' + (count == null ? "—" : num(count)) + max + "</b> apuntado(s)" +
+        '<div class="vsa-meta">Apuntados: <b>' + (count == null ? "—" : num(count)) + max + "</b>" +
         (r.allow_repeat_winners ? " · puede repetir ganadores" : " · sin repetir ganadores") + "<br>" +
-        "🏆 " + esc(prizesSummary(r)) + "<br>" +
+        "Premios: " + esc(prizesSummary(r)) + "<br>" +
         "Cupos: <b>" + fmtShort(r.opens_at) + "</b> → <b>" + fmtShort(r.closes_at) + "</b><br>" +
         "Sorteo en vivo: <b>" + fmtD(r.starts_at) + "</b></div>" +
         '<div class="vsa-actions">' +
