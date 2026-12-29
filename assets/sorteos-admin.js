@@ -151,7 +151,13 @@
     entryQ: "",
     entryFilter: "todos",
     busy: false,
-    error: ""
+    error: "",
+    lastHtml: "",          /* último HTML pintado: si no cambia, no se repinta */
+    formDirty: false,      /* hay cambios sin guardar en el formulario */
+    formSnapshot: "",      /* foto del formulario al abrirlo, para detectar cambios */
+    formBaseSig: "",       /* firma del sorteo en el servidor al abrir el editor */
+    serverChanged: false,  /* el servidor cambió mientras editabas (aviso, sin pisar) */
+    lastServerCheck: 0
   };
 
   /* ---------- CSS inyectado (oscuro, consistente con el Admin) ---------- */
@@ -182,6 +188,8 @@
       ".vsa-chip.amber{background:rgba(255,176,32,.13);color:#ffcf7a;border-color:rgba(255,176,32,.32)}",
       ".vsa-chip.violet{background:rgba(124,92,255,.16);color:#b7a6ff;border-color:rgba(124,92,255,.34)}",
       ".vsa-chip.blue{background:rgba(62,166,255,.13);color:#8cc9ff;border-color:rgba(62,166,255,.3)}",
+      ".vsa-dirty{font-size:12px;font-weight:850;padding:6px 12px;border-radius:99px;border:1px solid var(--line);color:var(--mut);background:var(--card2);white-space:nowrap}",
+      ".vsa-dirty.on{color:#ffcf7a;border-color:rgba(255,176,32,.45);background:rgba(255,176,32,.1)}",
       ".vsa-err{background:rgba(229,9,20,.12);border:1px solid rgba(229,9,20,.35);color:#ffb3b9;border-radius:13px;padding:13px 15px;font-size:13.5px;margin-bottom:16px;line-height:1.5}",
       ".vsa-note{background:rgba(255,176,32,.09);border:1px solid rgba(255,176,32,.3);color:#ffd98a;border-radius:13px;padding:12px 15px;font-size:13px;margin-bottom:16px;line-height:1.55}",
       ".vsa-note.blue{background:rgba(62,166,255,.08);border-color:rgba(62,166,255,.3);color:#a8d6ff}",
@@ -650,9 +658,12 @@
     return '<div class="vsa-head"><button class="vsa-btn ghost small" data-act="back">← Sorteos</button>' +
       "<h3>" + (isNew ? "Nuevo sorteo" : "Editar sorteo") + "</h3>" +
       (isNew ? '<span class="vsa-chip amber">Nace en borrador privado</span>' : "") +
+      '<span class="vsa-dirty" id="vsa-dirty">Sin cambios</span>' +
       '<div class="vsa-spacer"></div>' +
       (f.id ? '<a class="vsa-btn ghost small" href="' + esc(previewUrl(f.id)) + '" target="_blank" rel="noopener">Vista previa privada ↗</a>' : "") +
       "</div>" +
+      '<div id="vsa-form-err"></div><div id="vsa-server-changed"></div>' +
+      '<div class="vsa-note blue">Mientras editas, el refresco automático del Admin <b>no toca este formulario</b>: lo que escribas se queda aquí hasta que pulses Guardar.</div>' +
       (isNew
         ? '<div class="vsa-note">Al guardar queda en <b>borrador</b>: nadie lo ve en la web ni en las apps. Lo revisas con la vista previa privada (solo admin) y lo publicas desde el detalle cuando quieras.</div>'
         : '<div class="vsa-note blue">La vista previa solo la ves tú como admin mientras esté en borrador. Guardar cambios no publica nada por sí solo.</div>') +
@@ -701,6 +712,90 @@
       box.querySelectorAll("[data-pf]").forEach(function (el) { p[el.dataset.pf] = el.value; });
     });
   }
+  /* ---------- borrador local: nunca lo pisa un refresco ---------- */
+  function formSnapshot() { try { return JSON.stringify(S.form || {}); } catch (e) { return ""; } }
+  function raffleSig(r) {
+    if (!r) return "";
+    return [r.status, r.title, r.opens_at, r.closes_at, r.starts_at, r.updated_at || ""].join("|");
+  }
+  function updateDirtyUi() {
+    if (!S.root) return;
+    var el = S.root.querySelector("#vsa-dirty");
+    if (el) {
+      el.textContent = S.formDirty ? "● Cambios sin guardar" : "Sin cambios";
+      el.classList.toggle("on", !!S.formDirty);
+    }
+    var sc = S.root.querySelector("#vsa-server-changed");
+    if (sc && S.serverChanged && !sc.firstChild) {
+      sc.innerHTML = '<div class="vsa-note">Ojo: este sorteo cambió en el servidor mientras editabas. ' +
+        'Tu borrador <b>no se tocó</b>. Si guardas, se aplica lo que ves aquí; si cancelas, queda lo del servidor.</div>';
+    }
+  }
+  function markDirty() {
+    S.formDirty = formSnapshot() !== S.formSnapshot;
+    updateDirtyUi();
+  }
+  function openForm(form, baseRaffle) {
+    S.form = form;
+    S.formSnapshot = formSnapshot();
+    S.formDirty = false;
+    S.serverChanged = false;
+    S.formBaseSig = raffleSig(baseRaffle);
+    S.lastServerCheck = Date.now();
+    S.view = "form"; S.error = "";
+    paint(true);
+    window.scrollTo({ top: 0 });
+  }
+  /* salir del formulario con cambios sin guardar pide confirmación */
+  function guardLeave(next) {
+    if (S.view !== "form" || !S.formDirty) { next(); return; }
+    confirmBox({
+      title: "Cambios sin guardar",
+      body: "Tienes cambios en el sorteo que aún no guardaste. Si sales ahora, se pierden. ¿Salir sin guardar?",
+      okLabel: "Salir sin guardar", danger: true
+    }).then(function (ok) {
+      if (ok === null) return;
+      S.formDirty = false; S.serverChanged = false;
+      next();
+    });
+  }
+  function showFormError(msg) {
+    S.error = msg || "";
+    if (S.view === "form" && S.root) {
+      var box = S.root.querySelector("#vsa-form-err");
+      if (box) {
+        box.innerHTML = msg ? '<div class="vsa-err">' + esc(msg) + "</div>" : "";
+        if (msg) box.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+    }
+    paint(true);
+  }
+  function setSaveBusy(busy) {
+    S.busy = busy;
+    if (!S.root) return;
+    var b = S.root.querySelector("[data-act='save']");
+    if (b) {
+      b.disabled = busy;
+      b.textContent = busy ? "Guardando…" : (S.form && S.form.id ? "Guardar cambios" : "Guardar borrador privado");
+    }
+  }
+  /* chequeo ligero (1/min, el ritmo del refresco del Admin): ¿cambió el
+     sorteo en el servidor mientras editas? Solo avisa; jamás pisa el borrador. */
+  function checkServerChanged() {
+    if (S.view !== "form" || !S.form || !S.form.id || S.serverChanged) return;
+    if (Date.now() - S.lastServerCheck < 55000) return;
+    S.lastServerCheck = Date.now();
+    rpc("raffle_admin_list").then(function (data) {
+      var list = Array.isArray(data) ? data : (data && data.raffles) || [];
+      var cur = null;
+      list.forEach(function (r) { if (String(r.id) === String(S.form.id)) cur = r; });
+      if (cur && S.formBaseSig && raffleSig(cur) !== S.formBaseSig) {
+        S.serverChanged = true;
+        updateDirtyUi();
+      }
+    }).catch(function () { /* sin red: silencio, el borrador sigue intacto */ });
+  }
   function formPayload() {
     var f = S.form;
     function secs(amount, unit) {
@@ -746,19 +841,36 @@
   }
 
   /* ---------- pintado y datos ---------- */
-  function paint() {
+  function paint(force) {
     if (!S.root) return;
+    /* Formulario abierto: un refresco automático NUNCA lo repinta.
+       Antes, el refresco de 60 s del Admin llamaba a render() y esto
+       reconstruía el formulario desde el estado viejo: se perdía lo
+       escrito y el foco. Solo se actualizan los avisos en su sitio. */
+    if (!force && S.view === "form" && S.form && S.root.querySelector("[data-f='title']")) {
+      updateDirtyUi();
+      return;
+    }
     var html = "";
-    if (S.error) html += '<div class="vsa-err">' + esc(S.error) + "</div>";
+    if (S.error && S.view !== "form") html += '<div class="vsa-err">' + esc(S.error) + "</div>";
     html += S.view === "detail" ? detailHtml() : S.view === "form" ? formHtml() : listHtml();
+    if (!force && html === S.lastHtml && S.root.firstChild) return;
+    S.lastHtml = html;
     S.root.innerHTML = '<div class="vsa">' + html + "</div>";
+    if (S.view === "form") {
+      updateDirtyUi();
+      if (S.error) showFormError(S.error);
+    }
   }
   function fail(e) {
-    S.error = "No se pudo: " + (e && e.message ? e.message : String(e)) +
+    var msg = "No se pudo: " + (e && e.message ? e.message : String(e)) +
       " · Revisa tu sesión de Admin y que el backend de sorteos esté publicado.";
-    paint();
+    if (S.view === "form") { setSaveBusy(false); showFormError(msg); return; }
+    S.error = msg;
+    paint(true);
   }
   function loadList() {
+    if (S.view === "form") return Promise.resolve(); /* editando: la lista espera */
     S.busy = true; paint();
     return rpc("raffle_admin_list").then(function (data) {
       S.list = Array.isArray(data) ? data : (data && data.raffles) || [];
@@ -766,7 +878,8 @@
     }).catch(function (e) { S.busy = false; S.listLoaded = true; fail(e); });
   }
   function openDetail(id) {
-    S.busy = true; S.view = "detail"; S.entryQ = ""; S.entryFilter = "todos"; paint();
+    S.formDirty = false; S.serverChanged = false;
+    S.busy = true; S.view = "detail"; S.entryQ = ""; S.entryFilter = "todos"; paint(true);
     return rpc("raffle_admin_get", { p_id: id }).then(function (data) {
       S.detail = data || {}; S.error = ""; S.busy = false; paint();
     }).catch(function (e) { S.busy = false; fail(e); });
@@ -847,16 +960,19 @@
     syncForm();
     var payload = formPayload();
     var err = validateForm(payload);
-    if (err) { S.error = err; paint(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    if (err) { showFormError(err); return; }
     var isNew = !payload.id;
-    S.busy = true; S.error = ""; paint();
+    showFormError("");
+    setSaveBusy(true);
     rpc("raffle_admin_save", { p: payload }).then(function (data) {
-      S.busy = false;
+      setSaveBusy(false);
+      S.formDirty = false; S.serverChanged = false;
+      S.formSnapshot = formSnapshot();
       var id = data && (data.id || (typeof data === "string" ? data : null)) || payload.id;
       toast(isNew ? "Borrador guardado, privado. Revísalo y publícalo cuando quieras 🎟️" : "Cambios guardados ✅");
       if (id) return openDetail(id);
       S.view = "list"; return loadList();
-    }).catch(function (e) { S.busy = false; fail(e); });
+    }).catch(function (e) { setSaveBusy(false); fail(e); });
   }
 
   /* ---------- eventos (delegados, una sola vez por contenedor) ---------- */
@@ -864,21 +980,23 @@
     var b = e.target.closest("[data-act]");
     if (!b || b.disabled) return;
     var act = b.dataset.act;
-    if (act === "reload") { S.view = "list"; loadList(); }
-    else if (act === "back") { S.view = "list"; S.error = ""; loadList(); }
-    else if (act === "new") { S.form = blankForm(); S.view = "form"; S.error = ""; paint(); window.scrollTo({ top: 0 }); }
-    else if (act === "open") { openDetail(b.dataset.id); window.scrollTo({ top: 0 }); }
+    if (act === "reload") { guardLeave(function () { S.view = "list"; loadList(); }); }
+    else if (act === "back") { guardLeave(function () { S.view = "list"; S.error = ""; loadList(); }); }
+    else if (act === "new") { guardLeave(function () { openForm(blankForm(), null); }); }
+    else if (act === "open") { guardLeave(function () { openDetail(b.dataset.id); window.scrollTo({ top: 0 }); }); }
     else if (act === "reload-detail") { openDetail(b.dataset.id); }
     else if (act === "edit") {
-      if (S.detail && S.detail.raffle && String(S.detail.raffle.id) === String(b.dataset.id)) {
-        S.form = formFromDetail(S.detail); S.view = "form"; S.error = ""; paint(); window.scrollTo({ top: 0 });
-      } else {
-        S.busy = true; paint();
-        rpc("raffle_admin_get", { p_id: b.dataset.id }).then(function (data) {
-          S.detail = data || {}; S.busy = false;
-          S.form = formFromDetail(S.detail); S.view = "form"; S.error = ""; paint(); window.scrollTo({ top: 0 });
-        }).catch(function (err) { S.busy = false; fail(err); });
-      }
+      guardLeave(function () {
+        if (S.detail && S.detail.raffle && String(S.detail.raffle.id) === String(b.dataset.id)) {
+          openForm(formFromDetail(S.detail), S.detail.raffle);
+        } else {
+          S.busy = true; paint();
+          rpc("raffle_admin_get", { p_id: b.dataset.id }).then(function (data) {
+            S.detail = data || {}; S.busy = false;
+            openForm(formFromDetail(S.detail), S.detail.raffle);
+          }).catch(function (err) { S.busy = false; fail(err); });
+        }
+      });
     }
     else if (act === "raffle-action") { doAction(b.dataset.id, b.dataset.action, b.dataset.title); }
     else if (act === "entry-disqualify") { doEntry(b.dataset.id, true, b.dataset.email); }
@@ -892,11 +1010,11 @@
       if (box) box.innerHTML = entriesTableHtml();
     }
     else if (act === "export-csv") { exportCsv(); }
-    else if (act === "prize-add") { syncForm(); S.form.prizes.push(blankPrize()); paint(); }
+    else if (act === "prize-add") { syncForm(); S.form.prizes.push(blankPrize()); paint(true); markDirty(); }
     else if (act === "prize-remove") {
       syncForm();
       if (S.form.prizes.length <= 1) { toast("El sorteo necesita al menos un premio."); return; }
-      S.form.prizes.splice(Number(b.dataset.i), 1); paint();
+      S.form.prizes.splice(Number(b.dataset.i), 1); paint(true); markDirty();
     }
     else if (act === "save") { saveForm(); }
   }
@@ -905,12 +1023,31 @@
       S.entryQ = e.target.value;
       var box = S.root.querySelector("#vsa-entries");
       if (box) box.innerHTML = entriesTableHtml(); /* sin repintar todo: no se pierde el foco */
+      return;
+    }
+    /* cada tecla entra al borrador local y marca cambios, sin repintar nada */
+    if (S.view === "form" && e.target.matches && e.target.matches("[data-f],[data-pf]")) {
+      syncForm();
+      markDirty();
     }
   }
   function onChange(e) {
-    /* al cambiar unidad/nivel de un premio, refrescar chips y días guardados sin perder lo escrito */
-    if (S.view === "form" && (e.target.matches("[data-pf='dur_unit'],[data-pf='tier']"))) {
-      syncForm(); paint();
+    if (S.view !== "form" || !e.target.matches || !e.target.matches("[data-f],[data-pf]")) return;
+    syncForm();
+    markDirty();
+    /* unidad/nivel de un premio: actualizar chips y ayuda en su sitio,
+       sin reconstruir el formulario ni perder el foco */
+    if (e.target.matches("[data-pf='dur_unit'],[data-pf='dur_amount'],[data-pf='tier']")) {
+      var box = e.target.closest("[data-prize]");
+      if (box) {
+        var p = S.form.prizes[Number(box.dataset.prize)];
+        var days = joinDuration(p.dur_amount, p.dur_unit);
+        var chips = box.querySelectorAll(".phead .vsa-chip");
+        if (chips[0]) { chips[0].className = "vsa-chip " + ({ plus: "red", fan: "blue", pro: "amber" }[p.tier] || ""); chips[0].textContent = tierLabel(p.tier); }
+        if (chips[1]) chips[1].textContent = durLabel(days);
+        var help = box.querySelector(".help b");
+        if (help) help.textContent = num(days) + " días";
+      }
     }
   }
 
@@ -928,19 +1065,29 @@
         el.addEventListener("input", onInput);
         el.addEventListener("change", onChange);
       }
-      /* contenedor nuevo (p. ej. el Admin repintó #view): recuperar la vista actual */
-      if (S.view === "detail" && S.detail) { paint(); return; }
-      if (S.view === "form" && S.form) { paint(); return; }
+      /* contenedor nuevo (p. ej. el Admin repintó #view): recuperar la vista
+         actual con el borrador tal cual estaba, sin recargar datos */
+      if (S.view === "detail" && S.detail) { paint(true); return; }
+      if (S.view === "form" && S.form) { paint(true); return; }
       S.view = "list";
-      paint();
+      paint(true);
       loadList();
       return;
     }
+    /* mismo contenedor: esto lo llama el refresco automático del Admin
+       (cada 60 s). Editando, no se toca el formulario; solo el aviso
+       ligero de cambio en servidor. En lista/detalle, paint() no
+       repinta si el HTML no cambió. */
+    if (S.view === "form" && S.form) { checkServerChanged(); updateDirtyUi(); return; }
     paint();
     if (!S.listLoaded && S.view === "list") loadList();
   }
 
-  window.VrekSorteosAdmin = { render: render, reload: loadList };
+  window.addEventListener("beforeunload", function (e) {
+    if (S.view === "form" && S.formDirty) { e.preventDefault(); e.returnValue = ""; }
+  });
+
+  window.VrekSorteosAdmin = { render: render, reload: loadList, formSafe: true };
 
   /* auto-montaje si el coordinador dejó el contenedor en el HTML */
   function autoMount() {
@@ -954,7 +1101,7 @@
     var mo = new MutationObserver(function () {
       var el = document.querySelector("[data-sorteos-admin]");
       if (el && S.root !== el) render(el);
-      else if (el && !el.firstChild) paint();
+      else if (el && !el.firstChild) paint(true);
     });
     mo.observe(document.documentElement, { childList: true, subtree: true });
   }

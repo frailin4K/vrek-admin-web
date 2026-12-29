@@ -966,8 +966,12 @@ function vMembresias(){if(!memberships)return '<div class="card empty">Cargando 
  <div class="s">${esc(e.email||"")} · ${fmtD(e.processed_at)}${e.transaction_id?" · tx "+esc(e.transaction_id):""}</div></div></div>`).join(""):'<div class="empty">Sin eventos todavía</div>'}</div>`}
 function render(){const v=$("#view");
  if(tab==="sorteos"){
-   if(!v.querySelector("[data-sorteos-admin]")){v.innerHTML='<div data-sorteos-admin></div>';lastViewHtml="sorteos"}
-   if(window.VrekSorteosAdmin)VrekSorteosAdmin.render(v.querySelector("[data-sorteos-admin]"));
+   const box=v.querySelector("[data-sorteos-admin]");
+   if(!box){v.innerHTML='<div data-sorteos-admin></div>';lastViewHtml="sorteos";
+     if(window.VrekSorteosAdmin)VrekSorteosAdmin.render(v.querySelector("[data-sorteos-admin]"))}
+   else if(window.VrekSorteosAdmin&&(!box.firstChild||VrekSorteosAdmin.formSafe))VrekSorteosAdmin.render(box);
+   /* ya montado: el módulo formSafe no repinta el formulario en el
+      refresco de 60 s; solo avisa si el servidor cambió */
    return}
  if(!overview){if(lastViewHtml!=="loading"){lastViewHtml="loading";v.innerHTML='<div class="card empty">Cargando tu panel…</div>'}return}
  const html={resumen:vResumen,visitas:vVisitas,portada:vPortada,chats:vChats,usuarios:vUsuarios,masvistas:vMasVistas,quejas:vQuejas,errores:vErrores,beta:vBeta,devs:vDevs,mensajes:vMensajes,servidores:vServidores,control:vControl,membresias:vMembresias}[tab]();
