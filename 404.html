@@ -220,7 +220,7 @@ function renderNav(){const b=badges();
  `<button class="${tab===id?"on":""}" onclick="go('${id}')" aria-label="${id}">${ico(ic,22)}${b[id]?`<span class="badge">${b[id]}</span>`:""}</button>`).join("");}
 function go(id){tab=id;lastViewHtml="";$("#pageTitle").textContent=TITLES[id][0];$("#pageSub").textContent=TITLES[id][1];renderNav();render();window.scrollTo({top:0});
  if(id==="portada"&&!heroCandidates.length&&!heroBusy)loadHeroCandidates("");
- if(id==="servidores"&&Date.now()-healthAt>180000)runHealth();if(id==="membresias")refreshAll(true)}
+ if(id==="servidores"&&Date.now()-healthAt>300000)runHealth();if(id==="membresias")refreshAll(true)}
 async function freshSession(){const{data}=await sb.auth.getSession();const s=data?.session;
  if(!s)return null;
  if(s.expires_at&&s.expires_at*1000<Date.now()+120000){
@@ -248,11 +248,11 @@ async function refreshAll(manual){if(refreshing&&!manual)return;refreshing=true;
  // salud) se cachea 5 min. Antes eran 6 RPC cada 60 s miraras lo que miraras.
  const needUsers=manual||tab==="usuarios"||tab==="resumen"||Date.now()-lastUsersAt>300000;
  const[ov,vi,us,ch,tk]=await Promise.all([rpc("admin_overview"),rpc("admin_web_visits").catch(()=>null),needUsers?rpc("admin_users_list").catch(()=>null):Promise.resolve(null),rpc("admin_chats").catch(()=>[]),rpc("admin_tickets").catch(()=>[])]);
- overview=ov;try{localStorage.setItem("vrek-admin-overview-cache",JSON.stringify({at:Date.now(),email:me?.email||"",overview:ov}))}catch(e){}visits=vi;if(us!=null){users=Array.isArray(us)?us:(us?.usuarios||[]);lastUsersAt=Date.now()}chats=Array.isArray(ch)?ch:(ch?.chats||[]);tickets=Array.isArray(tk)?tk:[];
+ overview=ov;visits=vi;if(us!=null){users=Array.isArray(us)?us:(us?.usuarios||[]);lastUsersAt=Date.now()}chats=Array.isArray(ch)?ch:(ch?.chats||[]);tickets=Array.isArray(tk)?tk:[];
  if(manual||tab==="portada"||Date.now()-lastHeroAt>300000){lastHeroAt=Date.now();rpc("web_home_hero").then(h=>{heroPinned=h||null;if(tab==="portada")render()}).catch(()=>{})}
  if(manual||tab==="resumen"||Date.now()-lastHealthAt>300000){lastHealthAt=Date.now();rpc("admin_server_health").then(h=>{healthDb=h;if(tab==="servidores"||tab==="resumen")render()}).catch(()=>{})}
  if(manual||tab==="membresias")rpc("admin_memberships").then(m=>{memberships=m;if(tab==="membresias")render()}).catch(e=>{if(tab==="membresias")toast("Membresías: "+(e.message||e))});
- if(tab==="servidores"&&Date.now()-healthAt>180000)runHealth();
+ if(tab==="servidores"&&Date.now()-healthAt>300000)runHealth();
  if(manual||tab==="beta"||tab==="desarrolladores"||Date.now()-lastBetaAt>300000){lastBetaAt=Date.now();fetchBeta().then(()=>{renderNav();render()}).catch(()=>{})}lastOk=new Date();setLive(true);renderNav();render();
  if(manual)toast("Datos actualizados 💛");
 }catch(e){setLive(false);if(manual)toast("No se pudo actualizar: "+(e.message||e))}finally{refreshing=false}}
@@ -443,15 +443,15 @@ async function runHealth(force=false){if(healthBusy)return;if(!force&&document.h
     (515 KB web + 109 KB Admin) ni el APK en cada chequeo; solo HEAD y JSON
     pequeños. El egress de Supabase está excedido y cada KB cuenta. */
  const manifests=async()=>{const names=["pc-beta.json","movil-beta.json","admin-estable.json","movil-estable.json"];const out={};
-  for(const n of names){const{r,ok}=await fetchCheck(B+"/storage/v1/object/public/vrek-updates/"+n);
+  for(const n of names){const{r,ok}=await fetchCheck(B+"/storage/v1/object/public/vrek-updates/"+n,{cache:"default"});
    if(!ok)throw new Error("Falta "+n);out[n]=await r.json()}return out};
  let manifestsPromise=null;const getManifests=()=>manifestsPromise||(manifestsPromise=manifests());
  const headCheck=async(url,label)=>{const{r,ok,status}=await fetchCheck(url,{method:"HEAD"});
   const len=Number(r.headers.get("content-length")||0);
   return{ok,detail:ok?"Responde 200"+(len?" · "+fmtBytes(len)+" (HEAD, sin descargar)":""):"HTTP "+status}};
  const checks=[
-  ["Web oficial","vorek.lat · presentación y app web",()=>headCheck("https://vorek.lat/?salud="+Date.now())],
-  ["Admin web","admin.vorek.lat · este panel",()=>headCheck("https://admin.vorek.lat/?salud="+Date.now())],
+  ["Web oficial","vorek.lat · presentación y app web",()=>headCheck("https://vorek.lat/")],
+  ["Admin web","admin.vorek.lat · este panel",()=>headCheck("https://admin.vorek.lat/")],
   ["Cuentas y sesiones","Supabase Auth · entrar, registrarse, códigos",async()=>{
     const{r,ok,status}=await fetchCheck(B+"/auth/v1/health",{headers:{apikey:SUPABASE_KEY}});
     let v="";try{v=(await r.json())?.version||""}catch(e){}
@@ -502,7 +502,7 @@ function vServidores(){const h=health,db=healthDb;
   :`<div class="card" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
     <span class="dot${bad?" off":""}" style="${bad?"background:var(--red2);box-shadow:0 0 0 4px rgba(229,9,20,.18)":""}"></span>
     <div class="grow" style="flex:1;min-width:220px"><b style="font-size:17px">${bad?bad+" servicio(s) con problema":warn?"Todo funciona, "+warn+" lento(s)":"Todo el ecosistema está saludable 🎉"}</b>
-    <div style="color:var(--faint);font-size:12.5px">Comprobado ${ago(h.at)} desde tu navegador, en vivo. Se repite solo cada 3 min en esta pantalla y se pausa si la pestaña está oculta. Chequeos ligeros (HEAD), sin descargar archivos.</div></div>
+    <div style="color:var(--faint);font-size:12.5px">Comprobado ${ago(h.at)} desde tu navegador, en vivo. Se repite solo cada 5 min en esta pantalla y se pausa si la pestaña está oculta. Chequeos ligeros (HEAD), sin descargar archivos.</div></div>
     <button class="btn small" onclick="healthAt=0;runHealth(true)" ${healthBusy?"disabled":""}>${healthBusy?"Comprobando…":"Comprobar ahora"}</button></div>`;
  const cards=svc.map(x=>`<div class="card svc"><span class="st ${!x.ok?"bad":x.warn?"warn":"ok"}"></span>
   <div class="grow" style="flex:1;min-width:0"><div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap">
@@ -745,7 +745,7 @@ async function publishBeta(target){const label=TARGETS[target][0];
   manifest.display_name=$("#dn-"+target).value;manifest.notes=$("#nt-"+target).value;
   const names=[target+"-estable.json",...({pc:["latest.json"],admin:["admin.json"],dev:["dev.json"]}[target]||[])];
   for(let i=0;i<names.length;i++){step(`Publicando ${label} ${version}… (${i+1}/${names.length})`,40+40*(i+1)/names.length);
-   const{error}=await sb.storage.from("vrek-updates").upload(names[i],new Blob([JSON.stringify(manifest)],{type:"application/json"}),{upsert:true,cacheControl:"no-cache"});
+   const{error}=await sb.storage.from("vrek-updates").upload(names[i],new Blob([JSON.stringify(manifest)],{type:"application/json"}),{upsert:true,cacheControl:"60"});
    if(error)throw error}
   step("Confirmando que ya está en estable…",88);
   const check=await(await fetch(`${SUPABASE_URL}/storage/v1/object/public/vrek-updates/${target}-estable.json?v=${Date.now()}`,{cache:"no-store"})).json();
@@ -813,7 +813,7 @@ function vControl(){const rels=betaData?.releases||[];
  <div class="s">${esc(r.display_name||"")} · ${fmtD(r.updated_at)}</div></div>${statusChip(r.channel)}${statusChip(r.status)}${r.mandatory?'<span class="chip red">obligatoria</span>':""}</div>`).join(""):'<div class="empty">Sin versiones registradas</div>'}</div>
  <div class="card"><h3>Descargas y enlaces</h3><div class="hint">Siempre la última versión publicada</div>
  ${dl("Android · última estable",SUPABASE_URL+"/functions/v1/descargar","Enlace compartible para usuarios")}
- ${dl("VREK Admin (escritorio)",B+"VREK-Admin.exe","El panel de Windows de siempre")}
+ ${dl("VREK Admin (escritorio)","https://vorek.lat/descargas/VREK-Admin-1.0.18.exe","El panel de Windows de siempre")}
  ${dl("VREK Dev (escritorio)",B+"VREK-Dev.exe","Para desarrolladores aprobados")}
  ${dl("Web oficial","https://vorek.lat","Presentación, app web y descargas")}
  ${dl("Manifiesto PC beta",B+"pc-beta.json","Lo que lee el actualizador")}
@@ -941,34 +941,21 @@ $("#loginForm").addEventListener("submit",async e=>{e.preventDefault();
  if(error){err.textContent="No se pudo entrar: correo o contraseña incorrectos.";err.style.display="block";btn.disabled=false;btn.textContent="Entrar al panel";return}
  await enter(data.user)});
 async function enter(user){me=user;
- /* Arranque degradado anti-cuelgue (28/12/2026): con Supabase lento por
-    egress excedido, Admin entra con la sesión guardada y datos cacheados;
-    los datos reales siguen protegidos por RLS en el servidor. Nunca se
-    pide la contraseña otra vez por un timeout. */
- const ADMIN_OK=new Set(["frailincorderooficial@gmail.com","frailin@vorek.lat"]);
- const email=String(user.email||"").toLowerCase();
- let cached=null;try{const c=JSON.parse(localStorage.getItem("vrek-admin-overview-cache")||"null");if(c&&String(c.email||"").toLowerCase()===email)cached=c.overview;}catch(e){}
- let isAdmin=null;
- for(let i=0;i<2&&isAdmin===null;i++){
-  try{const{data,error}=await Promise.race([sb.rpc("is_vrek_admin"),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),8000))]);
-   if(error)throw error;isAdmin=!!data;}
-  catch(e){if(i===0)await new Promise(r=>setTimeout(r,1200));}
- }
- if(isAdmin===false||(isAdmin===null&&!ADMIN_OK.has(email)&&!cached)){
+ try{overview=await rpc("admin_overview")}catch(e){
   const err=$("#loginErr");
-  if(isAdmin===false){await sb.auth.signOut().catch(()=>{});
-   err.textContent="Esta cuenta no es la del propietario. Solo Frailin puede entrar a este panel.";}
-  else err.textContent="El servidor está tardando demasiado en responder. Tu sesión sigue guardada: espera unos segundos y toca Entrar otra vez.";
+  if(e.code==="42501"||e.code==="PGRST301"||/permission denied|sin permiso|no autorizado|jwt/i.test(e.message||"")){
+   await sb.auth.signOut().catch(()=>{});
+   err.textContent="Esta cuenta no es la del propietario. Solo Frailin puede entrar a este panel.";
+  }else{
+   err.textContent="El servidor está tardando demasiado en responder. Tu sesión sigue guardada: espera unos segundos y toca Entrar otra vez.";
+  }
   err.style.display="block";
   $("#loginBtn").disabled=false;$("#loginBtn").textContent="Entrar al panel";return}
- overview=cached||{};
  $("#login").style.display="none";$("#app").style.display="block";
  $("#meAvatar").textContent=(user.email||"F")[0].toUpperCase();
- go("resumen");
- if(!cached)toast("Entraste con tu sesión guardada. Cargando datos…");
- refreshAll().then(()=>{if(!overview||!Object.keys(overview).length)toast("El servidor va lento: datos en cuanto responda, sin cerrar tu sesión.")}).catch(()=>{});
+ go("resumen");refreshAll();
  setInterval(()=>{if(!document.hidden)refreshAll()},60000);
- setInterval(()=>{if(!document.hidden)pollChat()},20000)}
+ setInterval(pollChat,20000)}
 (async()=>{const{data}=await Promise.race([sb.auth.getSession(),new Promise(r=>setTimeout(()=>r({data:{session:null}}),8000))]).catch(()=>({data:{session:null}}));
  if(data.session?.user&&!RECOVERY)await enter(data.session.user)})();
 </script>
