@@ -248,7 +248,7 @@ async function refreshAll(manual){if(refreshing&&!manual)return;refreshing=true;
  // salud) se cachea 5 min. Antes eran 6 RPC cada 60 s miraras lo que miraras.
  const needUsers=manual||tab==="usuarios"||tab==="resumen"||Date.now()-lastUsersAt>300000;
  const[ov,vi,us,ch,tk]=await Promise.all([rpc("admin_overview"),rpc("admin_web_visits").catch(()=>null),needUsers?rpc("admin_users_list").catch(()=>null):Promise.resolve(null),rpc("admin_chats").catch(()=>[]),rpc("admin_tickets").catch(()=>[])]);
- overview=ov;visits=vi;if(us!=null){users=Array.isArray(us)?us:(us?.usuarios||[]);lastUsersAt=Date.now()}chats=Array.isArray(ch)?ch:(ch?.chats||[]);tickets=Array.isArray(tk)?tk:[];
+ overview=ov;try{localStorage.setItem("vrek-admin-overview-cache",JSON.stringify({at:Date.now(),email:me?.email||"",overview:ov}))}catch(e){}visits=vi;if(us!=null){users=Array.isArray(us)?us:(us?.usuarios||[]);lastUsersAt=Date.now()}chats=Array.isArray(ch)?ch:(ch?.chats||[]);tickets=Array.isArray(tk)?tk:[];
  if(manual||tab==="portada"||Date.now()-lastHeroAt>300000){lastHeroAt=Date.now();rpc("web_home_hero").then(h=>{heroPinned=h||null;if(tab==="portada")render()}).catch(()=>{})}
  if(manual||tab==="resumen"||Date.now()-lastHealthAt>300000){lastHealthAt=Date.now();rpc("admin_server_health").then(h=>{healthDb=h;if(tab==="servidores"||tab==="resumen")render()}).catch(()=>{})}
  if(manual||tab==="membresias")rpc("admin_memberships").then(m=>{memberships=m;if(tab==="membresias")render()}).catch(e=>{if(tab==="membresias")toast("Membresías: "+(e.message||e))});
@@ -941,21 +941,34 @@ $("#loginForm").addEventListener("submit",async e=>{e.preventDefault();
  if(error){err.textContent="No se pudo entrar: correo o contraseña incorrectos.";err.style.display="block";btn.disabled=false;btn.textContent="Entrar al panel";return}
  await enter(data.user)});
 async function enter(user){me=user;
- try{overview=await rpc("admin_overview")}catch(e){
+ /* Arranque degradado anti-cuelgue (28/12/2026): con Supabase lento por
+    egress excedido, Admin entra con la sesión guardada y datos cacheados;
+    los datos reales siguen protegidos por RLS en el servidor. Nunca se
+    pide la contraseña otra vez por un timeout. */
+ const ADMIN_OK=new Set(["frailincorderooficial@gmail.com","frailin@vorek.lat"]);
+ const email=String(user.email||"").toLowerCase();
+ let cached=null;try{const c=JSON.parse(localStorage.getItem("vrek-admin-overview-cache")||"null");if(c&&String(c.email||"").toLowerCase()===email)cached=c.overview;}catch(e){}
+ let isAdmin=null;
+ for(let i=0;i<2&&isAdmin===null;i++){
+  try{const{data,error}=await Promise.race([sb.rpc("is_vrek_admin"),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),8000))]);
+   if(error)throw error;isAdmin=!!data;}
+  catch(e){if(i===0)await new Promise(r=>setTimeout(r,1200));}
+ }
+ if(isAdmin===false||(isAdmin===null&&!ADMIN_OK.has(email)&&!cached)){
   const err=$("#loginErr");
-  if(e.code==="42501"||e.code==="PGRST301"||/permission denied|sin permiso|no autorizado|jwt/i.test(e.message||"")){
-   await sb.auth.signOut().catch(()=>{});
-   err.textContent="Esta cuenta no es la del propietario. Solo Frailin puede entrar a este panel.";
-  }else{
-   err.textContent="El servidor está tardando demasiado en responder. Tu sesión sigue guardada: espera unos segundos y toca Entrar otra vez.";
-  }
+  if(isAdmin===false){await sb.auth.signOut().catch(()=>{});
+   err.textContent="Esta cuenta no es la del propietario. Solo Frailin puede entrar a este panel.";}
+  else err.textContent="El servidor está tardando demasiado en responder. Tu sesión sigue guardada: espera unos segundos y toca Entrar otra vez.";
   err.style.display="block";
   $("#loginBtn").disabled=false;$("#loginBtn").textContent="Entrar al panel";return}
+ overview=cached||{};
  $("#login").style.display="none";$("#app").style.display="block";
  $("#meAvatar").textContent=(user.email||"F")[0].toUpperCase();
- go("resumen");refreshAll();
+ go("resumen");
+ if(!cached)toast("Entraste con tu sesión guardada. Cargando datos…");
+ refreshAll().then(()=>{if(!overview||!Object.keys(overview).length)toast("El servidor va lento: datos en cuanto responda, sin cerrar tu sesión.")}).catch(()=>{});
  setInterval(()=>{if(!document.hidden)refreshAll()},60000);
- setInterval(pollChat,20000)}
+ setInterval(()=>{if(!document.hidden)pollChat()},20000)}
 (async()=>{const{data}=await Promise.race([sb.auth.getSession(),new Promise(r=>setTimeout(()=>r({data:{session:null}}),8000))]).catch(()=>({data:{session:null}}));
  if(data.session?.user&&!RECOVERY)await enter(data.session.user)})();
 </script>
