@@ -729,7 +729,7 @@ function vMasVistas(){const d=overview||{};const serie=d.serie_30min||[];const m
  ${(d.versiones||[]).map(v=>`<div class="row"><span class="chip red">${esc(v.version)}</span><div class="grow"></div><b>${num(v.usuarios)} usuarios</b></div>`).join("")||'<div class="empty">Sin presencia reciente</div>'}</div>
  <div class="card"><h3>Plataformas · 7 días</h3><div class="hint">Usuarios activos por plataforma</div>
  ${(d.plataformas||[]).map(p=>`<div class="row"><div class="grow"><div class="t">${esc(p.platform)}</div></div><b>${num(p.usuarios)} usuarios</b></div>`).join("")||'<div class="empty">Sin presencia reciente</div>'}</div></div>`}
-const statusChip=s=>({"nueva":'<span class="chip red">Nueva</span>',"leyendo":'<span class="chip amber">En revisión</span>',"en_revision":'<span class="chip amber">En revisión</span>',"resuelta":'<span class="chip green">Resuelta</span>',"pendiente":'<span class="chip amber">Pendiente</span>',"publicada":'<span class="chip green">Publicada</span>',"rechazada":'<span class="chip red">Rechazada</span>',"aprobada":'<span class="chip green">Aprobada</span>',"estable":'<span class="chip green">Estable</span>',"beta":'<span class="chip violet">Beta</span>'}[s]||`<span class="chip">${esc(s||"—")}</span>`);
+const statusChip=s=>({"nueva":'<span class="chip red">Nueva</span>',"leyendo":'<span class="chip amber">En revisión</span>',"en_revision":'<span class="chip amber">En revisión</span>',"resuelta":'<span class="chip green">Resuelta</span>',"pendiente":'<span class="chip amber">Pendiente</span>',"publicada":'<span class="chip green">Publicada</span>',"desactivada":'<span class="chip red">Desactivada</span>',"rechazada":'<span class="chip red">Rechazada</span>',"aprobada":'<span class="chip green">Aprobada</span>',"estable":'<span class="chip green">Estable</span>',"beta":'<span class="chip violet">Beta</span>'}[s]||`<span class="chip">${esc(s||"—")}</span>`);
 function vQuejas(){const qs=overview?.quejas||[];
  return qs.length?`<div class="grid cols2">${qs.map(q=>`<div class="card">
  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${avatarHtml(q.email, null,36)}
@@ -777,8 +777,8 @@ function vBeta(){const rels=betaData?.releases||[];
   </div>`};
  const pend=rels.filter(r=>r.status==="pendiente"&&r.channel==="beta"),rest=rels.filter(r=>!(r.status==="pendiente"&&r.channel==="beta"));
  return `${pend.length?`<h3 style="font-size:17px;font-weight:900;margin-bottom:12px">Esperando tu aprobación (${pend.length})</h3><div class="grid cols2">${pend.map(card).join("")}</div>`
- :`<div class="card empty">No hay betas esperando aprobación. Cuando salga una, aparece aquí para publicarla a estable.</div>`}
- ${rest.length?`<h3 style="font-size:17px;font-weight:900;margin:26px 0 12px">Versiones publicadas</h3><div class="grid cols2">${rest.map(card).join("")}</div>`:""}`}
+ :`<div class="card empty">No hay betas esperando aprobación. Las apps están en fase beta: solo las betas están publicadas y las estables están desactivadas.</div>`}
+ ${rest.length?`<h3 style="font-size:17px;font-weight:900;margin:26px 0 12px">Betas publicadas y estables desactivadas</h3><div class="grid cols2">${rest.map(card).join("")}</div>`:""}`}
 async function saveReleaseEdit(target){try{await rpc("admin_edit_release",{p_target:target,
  p_display_name:$("#dn-"+target).value,p_notes:$("#nt-"+target).value,p_mandatory:$("#md-"+target).checked});
  toast("Nombre, info y obligatoria guardados 💛");refreshAll()}catch(e){toast("No se pudo guardar: "+(e.message||e))}}
@@ -862,17 +862,17 @@ function vControl(){const rels=betaData?.releases||[];
  const dl=(label,url,note)=>`<div class="row"><div class="grow"><div class="t">${label}</div><div class="s">${note}</div></div>
  <a class="btn ghost small" style="text-decoration:none" href="${url}" target="_blank" rel="noopener">Abrir</a></div>`;
  const B=SUPABASE_URL+"/storage/v1/object/public/vrek-updates/";
- return `<div class="grid cols2"><div class="card"><h3>Versiones del ecosistema</h3><div class="hint">Beta y estable por destino, en vivo</div>
+ return `<div class="grid cols2"><div class="card"><h3>Versiones del ecosistema</h3><div class="hint">Fase beta: solo betas públicas; estables desactivadas</div>
  ${rels.length?rels.map(r=>`<div class="row"><div class="grow"><div class="t">${(TARGETS[r.target]||[r.target])[0]} ${esc(r.version)}</div>
  <div class="s">${esc(r.display_name||"")} · ${fmtD(r.updated_at)}</div></div>${statusChip(r.channel)}${statusChip(r.status)}${r.mandatory?'<span class="chip red">obligatoria</span>':""}</div>`).join(""):'<div class="empty">Sin versiones registradas</div>'}</div>
- <div class="card"><h3>Descargas y enlaces</h3><div class="hint">Siempre la última versión publicada</div>
- ${dl("Android · última estable",SUPABASE_URL+"/functions/v1/descargar","Enlace compartible para usuarios")}
+ <div class="card"><h3>Descargas y enlaces</h3><div class="hint">Siempre la beta vigente (fase beta)</div>
+ ${dl("Android · beta vigente",SUPABASE_URL+"/functions/v1/descargar","Enlace compartible para usuarios")}
  ${dl("VREK Admin (escritorio)","https://vorek.lat/descargas/VREK-Admin-1.0.18.exe","El panel de Windows de siempre")}
  ${dl("VREK Dev (escritorio)",B+"VREK-Dev.exe","Para desarrolladores aprobados")}
  ${dl("Web oficial","https://vorek.lat","Presentación, app web y descargas")}
  ${dl("Manifiesto PC beta",B+"pc-beta.json","Lo que lee el actualizador")}
  ${dl("Manifiesto Android beta",B+"movil-beta.json","Lo que lee el actualizador")}
- ${dl("Manifiesto Admin estable",B+"admin-estable.json","Lo que lee Admin")}
+ ${dl("Manifiesto Admin beta",B+"admin-beta.json","Lo que lee Admin")}
  </div></div>
  <div class="card" style="margin-top:16px"><h3>Este panel</h3><div class="hint">admin.vorek.lat · mismo cerebro que VREK Admin de escritorio</div>
  <p style="color:var(--mut);line-height:1.65;font-size:14px">Todo lo que hace la app Admin está aquí: resumen en vivo, visitas con invitados, chats de soporte y directos, usuarios, más vistas, quejas con respuesta, errores, aprobación de betas a estable con nombre/descripción/obligatoria, desarrolladores, mensajes y control de versiones. Los datos vienen de las mismas funciones protegidas del servidor: solo tu cuenta de propietario puede leerlos o cambiarlos, aunque alguien conozca esta dirección.</p></div>`}
