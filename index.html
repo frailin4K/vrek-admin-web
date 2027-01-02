@@ -167,6 +167,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font
 <div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
 <script src="/assets/supabase.js"></script>
 <script src="/assets/sorteos-admin.js" defer></script>
+<script src="/assets/anuncios-admin.js" defer></script>
 <script>
 "use strict";
 const SUPABASE_URL="https://awkmefvkzsaencazhpyt.supabase.co";
@@ -198,10 +199,10 @@ pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" c
 gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v9h14v-9M12 8s-4 0-4-2.5S12 3 12 8Zm0 0s4 0 4-2.5S12 3 12 8Z"/>',
 database:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>'};
 const ico=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]||""}</svg>`;
-const NAV=[["PRINCIPAL",[["resumen","grid","Resumen"],["visitas","eye","Visitas web"],["portada","image","Portada web"],["chats","chat","Chats"],["usuarios","users","Usuarios"],["membresias","play","Membresías"],["sorteos","gift","Sorteos"]]],
+const NAV=[["PRINCIPAL",[["resumen","grid","Resumen"],["visitas","eye","Visitas web"],["portada","image","Portada web"],["chats","chat","Chats"],["usuarios","users","Usuarios"],["membresias","play","Membresías"],["sorteos","gift","Sorteos"],["anuncios","activity","Anuncios"]]],
 ["COMUNIDAD",[["masvistas","chart","Más vistas"],["quejas","flag","Quejas"],["errores","alert","Errores"]]],
 ["SISTEMA",[["beta","rocket","Beta"],["devs","code","Desarrolladores"],["mensajes","mail","Mensajes"],["servidores","server","Servidores"],["control","sliders","Control"]]]];
-const TITLES={resumen:["Resumen","Todo VREK de un vistazo, en vivo"],visitas:["Visitas web","Quién entra a vorek.lat, registrado o invitado"],chats:["Tickets y chats","Tickets de soporte y mensajes directos con tus usuarios"],usuarios:["Usuarios","Todas las cuentas y su actividad"],masvistas:["Más vistas","Lo que más se reproduce en cada plataforma"],quejas:["Quejas e ideas","Lo que te escriben tus usuarios"],errores:["Errores","Fallos recientes de las apps"],beta:["Beta","Aprueba y publica actualizaciones a estable"],devs:["Desarrolladores","Postulaciones y betas de la comunidad"],mensajes:["Mensajes","Avisos para los desarrolladores"],control:["Control","Versiones, descargas y enlaces del ecosistema"],portada:["Portada web","Elige qué peli o serie abre el Inicio de vorek.lat"],servidores:["Servidores","Salud en vivo de todo el ecosistema VREK"],membresias:["Membresías","VREK+, Fan y Pro: quién paga, nivel, expiración y eventos Ko-fi"],sorteos:["Sorteos","Sorteos de membresías: borradores privados, cupos, en vivo y ganadores"]};
+const TITLES={resumen:["Resumen","Todo VREK de un vistazo, en vivo"],visitas:["Visitas web","Quién entra a vorek.lat, registrado o invitado"],chats:["Tickets y chats","Tickets de soporte y mensajes directos con tus usuarios"],usuarios:["Usuarios","Todas las cuentas y su actividad"],masvistas:["Más vistas","Lo que más se reproduce en cada plataforma"],quejas:["Quejas e ideas","Lo que te escriben tus usuarios"],errores:["Errores","Fallos recientes de las apps"],beta:["Beta","Aprueba y publica actualizaciones a estable"],devs:["Desarrolladores","Postulaciones y betas de la comunidad"],mensajes:["Mensajes","Avisos para los desarrolladores"],control:["Control","Versiones, descargas y enlaces del ecosistema"],portada:["Portada web","Elige qué peli o serie abre el Inicio de vorek.lat"],servidores:["Servidores","Salud en vivo de todo el ecosistema VREK"],membresias:["Membresías","VREK+, Fan y Pro: quién paga, nivel, expiración y eventos Ko-fi"],sorteos:["Sorteos","Sorteos de membresías: borradores privados, cupos, en vivo y ganadores"],anuncios:["Anuncios","Activa o desactiva cada anuncio con un click y añade proveedores: web, PC y Android"]};
 let me=null,overview=null,visits=null,users=[],chats=[],betaData=null,tab="resumen",chatSel=null,chatMsgs=[],chatDraft="",chatMsgsSig="",lastOk=null,userQ="",chatKindFilter="tickets",tickets=[],ticketStatusFilter="todos",ticketQ="",userPlatform="todos",lastViewHtml="",lastNavHtml="";
 let memberships=null,memberQ="",memberFilter="todos";
 let heroPinned=undefined,heroCandidates=[],heroQ="",heroBusy=false,heroSearched=false,health=null,healthDb=null,healthAt=0,healthBusy=false;
@@ -965,6 +966,11 @@ function vMembresias(){if(!memberships)return '<div class="card empty">Cargando 
  ${evAll.length?evAll.map(e=>`<div class="row"><div class="grow"><div class="t">${esc(e.type||"evento")} ${e.tier?`<span class="chip">${esc(TIER[e.tier]?.[0]||e.tier)}</span>`:""} ${e.amount?`<span class="chip green">US$${esc(e.amount)}</span>`:""} ${isTestEv(e)?'<span class="chip">prueba · no suma</span>':""}</div>
  <div class="s">${esc(e.email||"")} · ${fmtD(e.processed_at)}${e.transaction_id?" · tx "+esc(e.transaction_id):""}</div></div></div>`).join(""):'<div class="empty">Sin eventos todavía</div>'}</div>`}
 function render(){const v=$("#view");
+ if(tab==="anuncios"){
+   const box=v.querySelector("[data-anuncios-admin]");
+   if(!box){v.innerHTML='<div data-anuncios-admin></div>';lastViewHtml="anuncios";
+     if(window.VrekAnunciosAdmin)VrekAnunciosAdmin.render(v.querySelector("[data-anuncios-admin]"))}
+   return}
  if(tab==="sorteos"){
    const box=v.querySelector("[data-sorteos-admin]");
    if(!box){v.innerHTML='<div data-sorteos-admin></div>';lastViewHtml="sorteos";
