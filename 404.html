@@ -167,6 +167,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font
 <div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
 <script src="/assets/supabase.js"></script>
 <script src="/assets/sorteos-admin.js" defer></script>
+<script src="/assets/anuncios-admin.js" defer></script>
 <script>
 "use strict";
 const SUPABASE_URL="https://awkmefvkzsaencazhpyt.supabase.co";
@@ -198,10 +199,10 @@ pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" c
 gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v9h14v-9M12 8s-4 0-4-2.5S12 3 12 8Zm0 0s4 0 4-2.5S12 3 12 8Z"/>',
 database:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>'};
 const ico=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]||""}</svg>`;
-const NAV=[["PRINCIPAL",[["resumen","grid","Resumen"],["visitas","eye","Visitas web"],["portada","image","Portada web"],["chats","chat","Chats"],["usuarios","users","Usuarios"],["membresias","play","Membresías"],["sorteos","gift","Sorteos"]]],
+const NAV=[["PRINCIPAL",[["resumen","grid","Resumen"],["visitas","eye","Visitas web"],["portada","image","Portada web"],["chats","chat","Chats"],["usuarios","users","Usuarios"],["membresias","play","Membresías"],["sorteos","gift","Sorteos"],["anuncios","activity","Anuncios"]]],
 ["COMUNIDAD",[["masvistas","chart","Más vistas"],["quejas","flag","Quejas"],["errores","alert","Errores"]]],
 ["SISTEMA",[["beta","rocket","Beta"],["devs","code","Desarrolladores"],["mensajes","mail","Mensajes"],["servidores","server","Servidores"],["control","sliders","Control"]]]];
-const TITLES={resumen:["Resumen","Todo VREK de un vistazo, en vivo"],visitas:["Visitas web","Quién entra a vorek.lat, registrado o invitado"],chats:["Tickets y chats","Tickets de soporte y mensajes directos con tus usuarios"],usuarios:["Usuarios","Todas las cuentas y su actividad"],masvistas:["Más vistas","Lo que más se reproduce en cada plataforma"],quejas:["Quejas e ideas","Lo que te escriben tus usuarios"],errores:["Errores","Fallos recientes de las apps"],beta:["Beta","Aprueba y publica actualizaciones a estable"],devs:["Desarrolladores","Postulaciones y betas de la comunidad"],mensajes:["Mensajes","Avisos para los desarrolladores"],control:["Control","Versiones, descargas y enlaces del ecosistema"],portada:["Portada web","Elige qué peli o serie abre el Inicio de vorek.lat"],servidores:["Servidores","Salud en vivo de todo el ecosistema VREK"],membresias:["Membresías","VREK+, Fan y Pro: quién paga, nivel, expiración y eventos Ko-fi"],sorteos:["Sorteos","Sorteos de membresías: borradores privados, cupos, en vivo y ganadores"]};
+const TITLES={resumen:["Resumen","Todo VREK de un vistazo, en vivo"],visitas:["Visitas web","Quién entra a vorek.lat, registrado o invitado"],chats:["Tickets y chats","Tickets de soporte y mensajes directos con tus usuarios"],usuarios:["Usuarios","Todas las cuentas y su actividad"],masvistas:["Más vistas","Lo que más se reproduce en cada plataforma"],quejas:["Quejas e ideas","Lo que te escriben tus usuarios"],errores:["Errores","Fallos recientes de las apps"],beta:["Beta","Aprueba y publica actualizaciones a estable"],devs:["Desarrolladores","Postulaciones y betas de la comunidad"],mensajes:["Mensajes","Avisos para los desarrolladores"],control:["Control","Versiones, descargas y enlaces del ecosistema"],portada:["Portada web","Elige qué peli o serie abre el Inicio de vorek.lat"],servidores:["Servidores","Salud en vivo de todo el ecosistema VREK"],membresias:["Membresías","VREK+, Fan y Pro: quién paga, nivel, expiración y eventos Ko-fi"],sorteos:["Sorteos","Sorteos de membresías: borradores privados, cupos, en vivo y ganadores"],anuncios:["Anuncios","Activa o desactiva cada anuncio con un click y añade proveedores: web, PC y Android"]};
 let me=null,overview=null,visits=null,users=[],chats=[],betaData=null,tab="resumen",chatSel=null,chatMsgs=[],chatDraft="",chatMsgsSig="",lastOk=null,userQ="",chatKindFilter="tickets",tickets=[],ticketStatusFilter="todos",ticketQ="",userPlatform="todos",lastViewHtml="",lastNavHtml="";
 let memberships=null,memberQ="",memberFilter="todos";
 let heroPinned=undefined,heroCandidates=[],heroQ="",heroBusy=false,heroSearched=false,health=null,healthDb=null,healthAt=0,healthBusy=false;
@@ -212,8 +213,8 @@ function viendoCard(v){const list=v?.viendo_ahora||[];
  ${list.length?list.map(p=>`<div class="row">${avatarHtml(p.email)}<div class="grow"><div class="t">${esc(p.title||"Sin título")} ${p.type?`<span class="chip red">${esc(TYPE_LABEL[p.type]||p.type)}</span>`:""}</div><div class="s">${esc(p.email)} ${p.invitado?"· invitado sin cuenta":""} · desde ${p.desde?ago(p.desde):"ahora mismo"}</div></div><span class="chip green">viendo</span></div>`).join(""):'<div class="empty">Cuando alguien le dé Reproducir en la web, aparece aquí con la peli que está viendo 🎬</div>'}</div>`}
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),4200)}
 function badges(){const d=overview||{};return{chats:d.chats_sin_leer||0,quejas:d.quejas_nuevas||0,
- beta:(betaData?.releases||[]).filter(r=>r.status==="pendiente").length,
- devs:(betaData?.applications||[]).filter(r=>r.status==="pendiente").length}}
+ beta:betaBadges?betaBadges.beta:(betaData?.releases||[]).filter(r=>r.status==="pendiente").length,
+ devs:betaBadges?betaBadges.devs:(betaData?.applications||[]).filter(r=>r.status==="pendiente").length}}
 function renderNav(){const b=badges();
  const navHtml=NAV.map(([g,items])=>`<div class="navgroup">${g}</div>`+items.map(([id,ic,label])=>
  `<button class="navitem ${tab===id?"on":""}" onclick="go('${id}')">${ico(ic)}${label}${b[id]?`<span class="badge">${b[id]}</span>`:""}</button>`).join("")).join("");
@@ -222,7 +223,8 @@ function renderNav(){const b=badges();
  `<button class="${tab===id?"on":""}" onclick="go('${id}')" aria-label="${id}">${ico(ic,22)}${b[id]?`<span class="badge">${b[id]}</span>`:""}</button>`).join("");}
 function go(id){tab=id;lastViewHtml="";$("#pageTitle").textContent=TITLES[id][0];$("#pageSub").textContent=TITLES[id][1];renderNav();render();window.scrollTo({top:0});
  if(id==="portada"&&!heroCandidates.length&&!heroBusy)loadHeroCandidates("");
- if(id==="servidores"&&Date.now()-healthAt>300000)runHealth();if(id==="membresias")refreshAll(true)}
+ if(id==="servidores"&&Date.now()-healthAt>300000)runHealth();
+ if(["resumen","visitas","chats","usuarios","membresias","beta","devs","mensajes","control","portada"].includes(id))refreshAll("auto")}
 async function freshSession(){const{data}=await sb.auth.getSession();const s=data?.session;
  if(!s)return null;
  if(s.expires_at&&s.expires_at*1000<Date.now()+120000){
@@ -243,28 +245,84 @@ async function rpc(name,args={},timeoutMs=15000){
   if(s){const retry=await call();data=retry.data;error=retry.error}
   if(error&&!s)throw new Error("tu sesión venció: cierra sesión y vuelve a entrar al panel")}
  if(error)throw error;return data}
-let lastBetaAt=0;
-let lastUsersAt=0,lastHeroAt=0,lastHealthAt=0,refreshing=false;
-async function refreshAll(manual){if(refreshing&&!manual)return;refreshing=true;try{
- // Solo lo que la pestaña visible necesita; lo pesado (usuarios, portada,
- // salud) se cachea 5 min. Antes eran 6 RPC cada 60 s miraras lo que miraras.
- const needUsers=manual||tab==="usuarios"||tab==="resumen"||Date.now()-lastUsersAt>300000;
- const[ov,vi,us,ch,tk]=await Promise.all([rpc("admin_overview"),rpc("admin_web_visits").catch(()=>null),needUsers?rpc("admin_users_list").catch(()=>null):Promise.resolve(null),rpc("admin_chats").catch(()=>[]),rpc("admin_tickets").catch(()=>[])]);
- overview=ov;try{localStorage.setItem("vrek-admin-overview-cache",JSON.stringify({at:Date.now(),email:me?.email||"",overview:ov}))}catch(e){}visits=vi;if(us!=null){users=Array.isArray(us)?us:(us?.usuarios||[]);lastUsersAt=Date.now()}chats=Array.isArray(ch)?ch:(ch?.chats||[]);tickets=Array.isArray(tk)?tk:[];
- if(manual||tab==="portada"||Date.now()-lastHeroAt>300000){lastHeroAt=Date.now();rpc("web_home_hero").then(h=>{heroPinned=h||null;if(tab==="portada")render()}).catch(()=>{})}
- if(manual||tab==="resumen"||(!healthDb&&Date.now()-lastHealthAt>900000)){lastHealthAt=Date.now();rpc("admin_server_health").then(h=>{healthDb=h;if(tab==="servidores"||tab==="resumen")render()}).catch(()=>{})}
- if(manual||tab==="membresias")rpc("admin_memberships").then(m=>{memberships=m;if(tab==="membresias")render()}).catch(e=>{if(tab==="membresias")toast("Membresías: "+(e.message||e))});
- if(tab==="servidores"&&Date.now()-healthAt>300000)runHealth();
- if(manual||tab==="beta"||tab==="desarrolladores"||Date.now()-lastBetaAt>300000){lastBetaAt=Date.now();fetchBeta().then(()=>{renderNav();render()}).catch(()=>{})}lastOk=new Date();setLive(true);renderNav();render();
- if(manual)toast("Datos actualizados 💛");
-}catch(e){setLive(false);if(manual)toast("No se pudo actualizar: "+(e.message||e))}finally{refreshing=false}}
-async function fetchBeta(){try{const get=async p=>{const{data}=await sb.from(p.split("?")[0]).select("*");return data||[]};
- const[releases,applications,submissions,messages]=await Promise.all([
-  sb.from("releases").select("*").order("target").then(r=>r.data||[]),
-  sb.from("dev_applications").select("*").order("created_at",{ascending:false}).then(r=>r.data||[]),
-  sb.from("beta_submissions").select("*").order("created_at",{ascending:false}).then(r=>r.data||[]),
-  sb.from("dev_messages").select("*").order("created_at",{ascending:false}).limit(30).then(r=>r.data||[])]);
- betaData={releases,applications,submissions,messages}}catch(e){betaData=betaData||{releases:[],applications:[],submissions:[],messages:[]}}}
+let lastBetaAt={},betaBadges=null;
+let lastUsersAt=0,lastHeroAt=0,lastHealthAt=0,lastOverviewAt=0,lastVisitsAt=0,lastChatsAt=0,lastMembersAt=0,refreshing=false,refreshQueued=null,refreshingMode=null,refreshingTab=null;
+const stale=(at,ms)=>Date.now()-at>=ms;
+/* Anti-egress (02/01/2027): cada refresco trae SOLO lo que la pestaña visible
+   necesita. Resumen ya no trae la lista de usuarios; visitas solo en
+   Resumen/Visitas; chats/tickets solo en Chats; membresías cada 5 min;
+   datos beta solo en Beta/Desarrolladores (y el pedazo mínimo que usan
+   Mensajes/Control), con columnas y límites. Los badges se mantienen con
+   conteos head (sin filas) junto al overview.
+   Modos: true=botón Actualizar, "auto"=intervalo/entrada a pestaña (respeta
+   vencimientos), sin argumento=tras una acción (fuerza lo de la pestaña). */
+async function refreshAll(manual){
+ // Guard anti-solape también en manual: nunca dos refrescos a la vez; si
+ // llega otro mientras corre uno, se encola uno solo (el más fuerte).
+ if(refreshing){
+  // Duplicado exacto (doble click en Actualizar, tick repetido): se descarta.
+  if((manual===true&&refreshingMode===true&&tab===refreshingTab)||
+     (manual==="auto"&&refreshingMode==="auto"&&tab===refreshingTab))return;
+  const rank=m=>m===true?2:m==="auto"?0:1;
+  if(!refreshQueued||rank(manual)>rank(refreshQueued.mode))refreshQueued={mode:manual};return}
+ refreshing=true;refreshingMode=manual;refreshingTab=tab;const cur=tab,force=manual!=="auto";
+ try{
+  const needOverview=force||stale(lastOverviewAt,55000);
+  const needVisits=(cur==="resumen"||cur==="visitas")&&(force||!visits||stale(lastVisitsAt,55000));
+  const needUsers=cur==="usuarios"&&(force||stale(lastUsersAt,55000));
+  const needChats=cur==="chats"&&(force||stale(lastChatsAt,55000));
+  const[ov,vi,us,ch,tk]=await Promise.all([
+   needOverview?rpc("admin_overview"):Promise.resolve(null),
+   needVisits?rpc("admin_web_visits").catch(()=>null):Promise.resolve(null),
+   needUsers?rpc("admin_users_list").catch(()=>null):Promise.resolve(null),
+   needChats?rpc("admin_chats").catch(()=>null):Promise.resolve(null),
+   needChats?rpc("admin_tickets").catch(()=>null):Promise.resolve(null)]);
+  const jobs=[];
+  if(ov){overview=ov;lastOverviewAt=Date.now();
+   try{localStorage.setItem("vrek-admin-overview-cache",JSON.stringify({at:Date.now(),email:me?.email||"",overview:ov}))}catch(e){}
+   jobs.push(fetchBetaBadges())}
+  if(vi){visits=vi;lastVisitsAt=Date.now()}
+  if(us!=null){users=Array.isArray(us)?us:(us?.usuarios||[]);lastUsersAt=Date.now()}
+  if(ch!=null)chats=Array.isArray(ch)?ch:(ch?.chats||[]);
+  if(tk!=null)tickets=Array.isArray(tk)?tk:[];
+  if(needChats&&(ch!=null||tk!=null))lastChatsAt=Date.now();
+  if(cur==="portada"&&(force||heroPinned===undefined||stale(lastHeroAt,300000))){
+   lastHeroAt=Date.now();jobs.push(rpc("web_home_hero").then(h=>{heroPinned=h||null}).catch(()=>{}))}
+  if((cur==="resumen"||cur==="servidores")&&(force||!healthDb||stale(lastHealthAt,300000))){
+   lastHealthAt=Date.now();jobs.push(rpc("admin_server_health").then(h=>{healthDb=h}).catch(()=>{}))}
+  if(cur==="membresias"&&(force||!memberships||stale(lastMembersAt,300000))){
+   lastMembersAt=Date.now();
+   jobs.push(rpc("admin_memberships").then(m=>{memberships=m})
+    .catch(e=>{lastMembersAt=0;if(tab==="membresias")toast("Membresías: "+(e.message||e))}))}
+  if(cur==="servidores"&&Date.now()-healthAt>300000)runHealth();
+  const betaParts={beta:["releases"],devs:["applications","submissions"],
+   mensajes:["messages"],control:["releases"]}[cur]||[];
+  const dueParts=betaParts.filter(p=>force||stale(lastBetaAt[p]||0,55000));
+  if(dueParts.length)jobs.push(fetchBeta(dueParts));
+  await Promise.allSettled(jobs);
+  lastOk=new Date();setLive(true);renderNav();render();
+  if(manual===true)toast("Datos actualizados 💛");
+ }catch(e){setLive(false);if(manual===true)toast("No se pudo actualizar: "+(e.message||e))}
+ finally{refreshing=false;refreshingMode=null;refreshingTab=null;
+  if(refreshQueued){const m=refreshQueued.mode;refreshQueued=null;refreshAll(m)}}}
+async function fetchBetaBadges(){try{
+ // Conteos sin filas (head): badges de Beta/Devs al día sin traer los datos.
+ const[rel,app]=await Promise.all([
+  sb.from("releases").select("target",{count:"exact",head:true}).eq("status","pendiente"),
+  sb.from("dev_applications").select("id",{count:"exact",head:true}).eq("status","pendiente")]);
+ if(!rel.error&&!app.error)betaBadges={beta:rel.count||0,devs:app.count||0};
+}catch(e){}}
+async function fetchBeta(parts){
+ betaData=betaData||{releases:[],applications:[],submissions:[],messages:[]};
+ const q={
+  releases:()=>sb.from("releases").select("target,channel,version,status,display_name,notes,mandatory,installer_url,updated_at").order("target").limit(50),
+  applications:()=>sb.from("dev_applications").select("id,email,name,about,experience,links,portfolio_path,status,created_at").order("created_at",{ascending:false}).limit(100),
+  submissions:()=>sb.from("beta_submissions").select("id,email,version,notes,installer_url,status,created_at,changes,target").order("created_at",{ascending:false}).limit(100),
+  messages:()=>sb.from("dev_messages").select("id,title,body,created_at").order("created_at",{ascending:false}).limit(30)};
+ await Promise.all(parts.map(async p=>{try{
+  const{data,error}=await q[p]();
+  if(!error&&data){betaData[p]=data;lastBetaAt[p]=Date.now()}
+ }catch(e){}}))}
 function setLive(ok){for(const id of["liveDot","liveDot2"])$( "#"+id).className="dot"+(ok?"":" off");
  $("#liveTxt").textContent=ok?"En vivo":"Sin conexión";
  $("#liveSub").textContent=lastOk?("Actualizado "+ago(lastOk)+" · cada 60 s"):"Datos cada 60 segundos";
@@ -878,10 +936,10 @@ function vControl(){const rels=betaData?.releases||[];
  <p style="color:var(--mut);line-height:1.65;font-size:14px">Todo lo que hace la app Admin está aquí: resumen en vivo, visitas con invitados, chats de soporte y directos, usuarios, más vistas, quejas con respuesta, errores, aprobación de betas a estable con nombre/descripción/obligatoria, desarrolladores, mensajes y control de versiones. Los datos vienen de las mismas funciones protegidas del servidor: solo tu cuenta de propietario puede leerlos o cambiarlos, aunque alguien conozca esta dirección.</p></div>`}
 
 const TIER={plus:["VREK+",1,"red"],fan:["VREK Fan",3,"blue"],pro:["VREK Pro",5,"amber"]};
-async function setMembership(email,tier,active,days=35){try{await rpc("admin_set_membership",{p_email:email,p_tier:tier,p_active:active,p_days:days});toast(active?"Membresía activada 💛":"Membresía quitada");memberships=await rpc("admin_memberships");lastViewHtml="";render()}catch(e){toast("No se pudo: "+(e.message||e))}}
+async function setMembership(email,tier,active,days=35){try{await rpc("admin_set_membership",{p_email:email,p_tier:tier,p_active:active,p_days:days});toast(active?"Membresía activada 💛":"Membresía quitada");memberships=await rpc("admin_memberships");lastMembersAt=Date.now();lastViewHtml="";render()}catch(e){toast("No se pudo: "+(e.message||e))}}
 async function manualMembership(){const email=$("#memEmail").value.trim(),tier=$("#memTier").value,days=parseInt($("#memDays").value)||35;if(!email)return toast("Escribe el correo");await setMembership(email,tier,true,days)}
 
-async function reloadMembers(){memberships=await rpc("admin_memberships");lastViewHtml="";render()}
+async function reloadMembers(){memberships=await rpc("admin_memberships");lastMembersAt=Date.now();lastViewHtml="";render()}
 let lastCodes=[];
 async function createCodes(){try{const n=Math.min(500,Math.max(1,parseInt($("#codeCount").value)||1));const codes=await rpc("admin_create_codes_batch",{p_tier:$("#codeTier").value,p_days:parseInt($("#codeDays").value)||35,p_count:n,p_max_uses:parseInt($("#codeUses").value)||1});lastCodes=Array.isArray(codes)?codes:[];toast(lastCodes.length+" código(s) único(s) creado(s) 💛");await reloadMembers()}catch(e){toast("No se pudo: "+(e.message||e))}}
 async function copyText(t){try{await navigator.clipboard.writeText(t);toast("Copiado 💛")}catch(e){prompt("Copia esto:",t)}}
@@ -965,9 +1023,18 @@ function vMembresias(){if(!memberships)return '<div class="card empty">Cargando 
  ${evAll.length?evAll.map(e=>`<div class="row"><div class="grow"><div class="t">${esc(e.type||"evento")} ${e.tier?`<span class="chip">${esc(TIER[e.tier]?.[0]||e.tier)}</span>`:""} ${e.amount?`<span class="chip green">US$${esc(e.amount)}</span>`:""} ${isTestEv(e)?'<span class="chip">prueba · no suma</span>':""}</div>
  <div class="s">${esc(e.email||"")} · ${fmtD(e.processed_at)}${e.transaction_id?" · tx "+esc(e.transaction_id):""}</div></div></div>`).join(""):'<div class="empty">Sin eventos todavía</div>'}</div>`}
 function render(){const v=$("#view");
+ if(tab==="anuncios"){
+   const box=v.querySelector("[data-anuncios-admin]");
+   if(!box){v.innerHTML='<div data-anuncios-admin></div>';lastViewHtml="anuncios";
+     if(window.VrekAnunciosAdmin)VrekAnunciosAdmin.render(v.querySelector("[data-anuncios-admin]"))}
+   return}
  if(tab==="sorteos"){
-   if(!v.querySelector("[data-sorteos-admin]")){v.innerHTML='<div data-sorteos-admin></div>';lastViewHtml="sorteos"}
-   if(window.VrekSorteosAdmin)VrekSorteosAdmin.render(v.querySelector("[data-sorteos-admin]"));
+   const box=v.querySelector("[data-sorteos-admin]");
+   if(!box){v.innerHTML='<div data-sorteos-admin></div>';lastViewHtml="sorteos";
+     if(window.VrekSorteosAdmin)VrekSorteosAdmin.render(v.querySelector("[data-sorteos-admin]"))}
+   else if(window.VrekSorteosAdmin&&(!box.firstChild||VrekSorteosAdmin.formSafe))VrekSorteosAdmin.render(box);
+   /* ya montado: el módulo formSafe no repinta el formulario en el
+      refresco de 60 s; solo avisa si el servidor cambió */
    return}
  if(!overview){if(lastViewHtml!=="loading"){lastViewHtml="loading";v.innerHTML='<div class="card empty">Cargando tu panel…</div>'}return}
  const html={resumen:vResumen,visitas:vVisitas,portada:vPortada,chats:vChats,usuarios:vUsuarios,masvistas:vMasVistas,quejas:vQuejas,errores:vErrores,beta:vBeta,devs:vDevs,mensajes:vMensajes,servidores:vServidores,control:vControl,membresias:vMembresias}[tab]();
@@ -1025,8 +1092,8 @@ async function enter(user){me=user;
  $("#meAvatar").textContent=(user.email||"F")[0].toUpperCase();
  go("resumen");
  if(!cached)toast("Entraste con tu sesión guardada. Cargando datos…");
- refreshAll().then(()=>{if(!overview||!Object.keys(overview).length)toast("El servidor va lento: datos en cuanto responda, sin cerrar tu sesión.")}).catch(()=>{});
- setInterval(()=>{if(!document.hidden)refreshAll()},60000);
+ refreshAll("auto").then(()=>{if(!overview||!Object.keys(overview).length)toast("El servidor va lento: datos en cuanto responda, sin cerrar tu sesión.")}).catch(()=>{});
+ setInterval(()=>{if(!document.hidden)refreshAll("auto")},60000);
  setInterval(()=>{if(!document.hidden)pollChat()},20000)}
 (async()=>{const{data}=await Promise.race([sb.auth.getSession(),new Promise(r=>setTimeout(()=>r({data:{session:null}}),8000))]).catch(()=>({data:{session:null}}));
  if(data.session?.user&&!RECOVERY)await enter(data.session.user)})();
